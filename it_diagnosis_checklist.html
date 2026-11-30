@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT活用・生産性向上 自社課題診断チェックシート</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans JP"', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50:'#eff6ff', 100:'#dbeafe', 500:'#3b82f6', 600:'#2563eb', 700:'#1d4ed8', 800:'#1e40af' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&display=swap');
+
+    /* ===== Core Layout ===== */
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans JP', system-ui, sans-serif; }
+
+    /* ===== Animations ===== */
+    @keyframes fadeInUp   { from { opacity:0; transform:translateY(28px) } to { opacity:1; transform:translateY(0) } }
+    @keyframes fadeIn     { from { opacity:0 } to { opacity:1 } }
+    @keyframes scaleIn    { from { opacity:0; transform:scale(.85) } to { opacity:1; transform:scale(1) } }
+    @keyframes countPop   { 0% { transform:scale(.4); opacity:0 } 60% { transform:scale(1.12) } 100% { transform:scale(1); opacity:1 } }
+    @keyframes pulseGlow  { 0%,100% { box-shadow:0 0 0 0 rgba(37,99,235,.45) } 50% { box-shadow:0 0 0 14px rgba(37,99,235,0) } }
+    @keyframes shimmer    { 0% { background-position:-200% 0 } 100% { background-position:200% 0 } }
+
+    .anim-fade-up  { animation: fadeInUp .55s ease-out both }
+    .anim-fade     { animation: fadeIn   .45s ease-out both }
+    .anim-scale    { animation: scaleIn  .5s  ease-out both }
+    .anim-count    { animation: countPop .7s  ease-out both }
+    .delay-1 { animation-delay:.1s }  .delay-2 { animation-delay:.2s }
+    .delay-3 { animation-delay:.3s }  .delay-4 { animation-delay:.4s }
+    .delay-5 { animation-delay:.5s }
+
+    /* ===== Progress Bar ===== */
+    .progress-track { transition: width .45s cubic-bezier(.4,0,.2,1) }
+
+    /* ===== Answer Buttons ===== */
+    .answer-btn {
+      transition: all .22s cubic-bezier(.4,0,.2,1);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .answer-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.08) }
+    .answer-btn:active { transform: translateY(0) }
+
+    .answer-btn.sel-good {
+      background: linear-gradient(135deg,#14b8a6,#0d9488) !important;
+      color:#fff !important; border-color:#0d9488 !important;
+      box-shadow: 0 4px 16px rgba(20,184,166,.4);
+    }
+    .answer-btn.sel-fair {
+      background: linear-gradient(135deg,#f59e0b,#d97706) !important;
+      color:#fff !important; border-color:#d97706 !important;
+      box-shadow: 0 4px 16px rgba(245,158,11,.4);
+    }
+    .answer-btn.sel-poor {
+      background: linear-gradient(135deg,#f43f5e,#e11d48) !important;
+      color:#fff !important; border-color:#e11d48 !important;
+      box-shadow: 0 4px 16px rgba(244,63,94,.4);
+    }
+
+    /* ===== Score Donut ===== */
+    .score-ring {
+      background: conic-gradient(var(--ring-color,#3b82f6) calc(var(--ring-pct,0)*1%), #e5e7eb calc(var(--ring-pct,0)*1%));
+      border-radius: 50%;
+    }
+
+    /* ===== Rank Badges ===== */
+    .rank-S { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#78350f }
+    .rank-A { background:linear-gradient(135deg,#34d399,#10b981); color:#064e3b }
+    .rank-B { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#78350f }
+    .rank-C { background:linear-gradient(135deg,#fb7185,#f43f5e); color:#881337 }
+
+    /* ===== Category Accent Strips ===== */
+    .cat-strip-1 { border-left:4px solid #ef4444; background:linear-gradient(135deg,#fef2f2,#fee2e2) }
+    .cat-strip-2 { border-left:4px solid #3b82f6; background:linear-gradient(135deg,#eff6ff,#dbeafe) }
+    .cat-strip-3 { border-left:4px solid #8b5cf6; background:linear-gradient(135deg,#f5f3ff,#ede9fe) }
+    .cat-strip-4 { border-left:4px solid #14b8a6; background:linear-gradient(135deg,#f0fdfa,#ccfbf1) }
+    .cat-strip-5 { border-left:4px solid #f59e0b; background:linear-gradient(135deg,#fffbeb,#fef3c7) }
+    .cat-dot-1 { background:#ef4444 } .cat-dot-2 { background:#3b82f6 }
+    .cat-dot-3 { background:#8b5cf6 } .cat-dot-4 { background:#14b8a6 }
+    .cat-dot-5 { background:#f59e0b }
+
+    /* ===== Bottleneck Card ===== */
+    .bn-card { border-left:3px solid #f43f5e }
+
+    /* ===== Roadmap connector ===== */
+    .road-step { position:relative }
+    .road-step::before {
+      content:''; position:absolute; left:23px; top:56px; bottom:-20px; width:3px;
+      background:linear-gradient(to bottom,#3b82f6,#8b5cf6);
+    }
+    .road-step:last-child::before { display:none }
+
+    /* ===== Sticky Progress ===== */
+    .sticky-bar { position:sticky; top:0; z-index:50; backdrop-filter:blur(14px); background:rgba(255,255,255,.92) }
+
+    /* ===== Print ===== */
+    @media print {
+      body { background:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+      .no-print { display:none !important }
+      .print-show { display:block !important }
+      .sticky-bar { position:static }
+      #formSection { display:none !important }
+      #resultSection { display:block !important }
+      .category-card, .result-card { break-inside:avoid; box-shadow:none !important; border:1px solid #e5e7eb !important }
+    }
+    .print-show { display:none }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 via-blue-50/40 to-purple-50/30 text-gray-800 min-h-screen">
+
+<!-- ════════════════════════════════════════════
+     HEADER
+     ════════════════════════════════════════════ -->
+<header class="bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-100 no-print">
+  <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Logo + Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md flex-shrink-0">
+          <i data-lucide="clipboard-check" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-gray-900 leading-tight">IT活用・生産性向上に向けた<br class="sm:hidden">自社課題診断チェックシート</h1>
+          <p class="text-[11px] text-gray-500 mt-0.5 leading-snug">「気合と根性の働き方改革」は限界 ― 業務の見える化と実践的リスキリングで生産性を向上させる</p>
+        </div>
+      </div>
+      <!-- Action Buttons -->
+      <div class="flex gap-2 flex-shrink-0">
+        <button onclick="loadDemo()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors" title="Bランク相当のデモデータを自動入力">
+          <i data-lucide="play-circle" class="w-4 h-4"></i><span class="hidden sm:inline">デモ実行</span>
+        </button>
+        <button onclick="resetAll()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors" title="回答をすべてクリア">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span class="hidden sm:inline">リセット</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════ PRINT HEADER ════════════════ -->
+<div class="print-show max-w-5xl mx-auto px-4 pt-8 pb-2">
+  <h1 class="text-2xl font-bold text-center text-gray-900">IT活用・生産性向上 自社課題診断レポート</h1>
+  <p class="text-center text-xs text-gray-500 mt-1">大阪府リスキリング導入ガイドライン準拠版 ― 診断日: <span id="printDate"></span></p>
+  <hr class="mt-4 border-gray-300">
+</div>
+
+<!-- ════════════════ STICKY PROGRESS ════════════════ -->
+<div class="sticky-bar border-b border-gray-200/80 no-print" id="progressBar">
+  <div class="max-w-5xl mx-auto px-4 py-2.5">
+    <div class="flex items-center justify-between mb-1">
+      <span class="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-blue-600"></i>回答進捗
+      </span>
+      <span class="text-xs font-bold text-blue-700" id="progressText">0 / 20 完了 (0%)</span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+      <div class="progress-track h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MAIN CONTENT
+     ════════════════════════════════════════════ -->
+<main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+  <!-- ──── INTRO ──── -->
+  <section class="mb-8 anim-fade-up no-print" id="introCard">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-7">
+      <div class="flex items-start gap-4">
+        <div class="flex-shrink-0 w-11 h-11 bg-amber-100 rounded-xl flex items-center justify-center">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-amber-600"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-gray-900 mb-1.5">診断の前に</h2>
+          <p class="text-sm text-gray-600 leading-relaxed mb-3">
+            本チェックシートは<strong class="text-rose-600">「気合と根性」（精神論・長時間労働）</strong>への依存度と、
+            <strong class="text-blue-600">ITツール活用</strong>および<strong class="text-indigo-600">組織的リスキリング推進体制</strong>の確立状況を客観的に可視化します。
+            大阪府リスキリング導入ガイドラインの視点を加え、全体の約60%をリスキリング実践環境の診断に充てています。
+          </p>
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-teal-50 text-teal-700 rounded-full font-semibold"><i data-lucide="check-circle-2" class="w-3 h-3"></i>全20問・約5分</span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full font-semibold"><i data-lucide="shield-check" class="w-3 h-3"></i>データ送信なし</span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-violet-50 text-violet-700 rounded-full font-semibold"><i data-lucide="printer" class="w-3 h-3"></i>印刷/PDF保存可</span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 rounded-full font-semibold"><i data-lucide="save" class="w-3 h-3"></i>自動保存対応</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──── FORM ──── -->
+  <section id="formSection">
+    <div id="questionsMount"></div>
+
+    <!-- Submit -->
+    <div class="mt-8 text-center no-print" id="submitWrap" style="display:none">
+      <button type="button" onclick="showResults()" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all" style="animation:pulseGlow 2.2s infinite">
+        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>診断結果を見る
+      </button>
+      <p class="text-[11px] text-gray-400 mt-2">※すべての質問にご回答ください</p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       RESULT DASHBOARD
+       ════════════════════════════════════════════ -->
+  <section id="resultSection" style="display:none" class="mt-2">
+
+    <!-- ── Overall Score ── -->
+    <div class="result-card bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 mb-6 anim-scale" id="overviewCard">
+      <h2 class="text-base font-bold text-gray-900 mb-6 flex items-center gap-2"><i data-lucide="trophy" class="w-5 h-5 text-amber-500"></i>総合診断結果</h2>
+      <div class="flex flex-col md:flex-row items-center gap-8">
+        <div class="flex-shrink-0">
+          <div class="score-ring w-44 h-44 md:w-52 md:h-52 flex items-center justify-center" id="scoreRing">
+            <div class="bg-white rounded-full w-36 h-36 md:w-44 md:h-44 flex flex-col items-center justify-center shadow-inner">
+              <span class="text-5xl md:text-6xl font-black text-gray-900 anim-count" id="totalScore">0</span>
+              <span class="text-sm text-gray-500 font-medium mt-0.5">/ 100 点</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex-1 text-center md:text-left">
+          <div class="inline-flex items-center gap-3 mb-3">
+            <span class="text-2xl font-extrabold px-5 py-2 rounded-xl shadow-md tracking-wide" id="rankBadge">-</span>
+            <span class="text-base font-bold text-gray-700" id="rankLabel"></span>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed" id="rankComment"></p>
+          <div class="mt-3"><span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-medium" id="rawInfo"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Radar Chart ── -->
+    <div class="result-card bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 mb-6 anim-fade-up delay-1" id="radarCard">
+      <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="radar" class="w-5 h-5 text-indigo-500"></i>5軸カテゴリー別 達成度</h2>
+      <div class="max-w-md mx-auto"><canvas id="radarCanvas"></canvas></div>
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="catScoreList"></div>
+    </div>
+
+    <!-- ── Bottlenecks ── -->
+    <div class="result-card bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 mb-6 anim-fade-up delay-2" id="bnCard">
+      <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="alert-triangle" class="w-5 h-5 text-rose-500"></i>優先ボトルネック課題</h2>
+      <div id="bnList"></div>
+    </div>
+
+    <!-- ── Roadmap ── -->
+    <div class="result-card bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8 mb-6 anim-fade-up delay-3" id="roadmapCard">
+      <h2 class="text-base font-bold text-gray-900 mb-1 flex items-center gap-2"><i data-lucide="map" class="w-5 h-5 text-teal-600"></i>ガイドライン準拠 ネクストアクション</h2>
+      <p class="text-xs text-gray-500 mb-6">生産性向上 &amp; リスキリング推進 4ステップ</p>
+
+      <div class="space-y-7">
+        <!-- Step 1 -->
+        <div class="road-step flex items-start gap-4">
+          <div class="flex-shrink-0 w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md z-10">1</div>
+          <div class="flex-1 bg-blue-50 rounded-xl p-4 border border-blue-100">
+            <h3 class="font-bold text-blue-900">業務の棚卸</h3>
+            <p class="text-sm text-blue-800 font-medium mt-0.5">現状のボトルネックとスキルの可視化</p>
+            <p class="text-xs text-blue-600 leading-relaxed mt-1">業務フローを洗い出し、属人化・ムダ工程・手作業のボトルネックを特定。同時にスキルマップを作成し、経営課題から逆算して「今必要なスキル」を定義します。</p>
+          </div>
+        </div>
+        <!-- Step 2 -->
+        <div class="road-step flex items-start gap-4">
+          <div class="flex-shrink-0 w-12 h-12 bg-violet-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md z-10">2</div>
+          <div class="flex-1 bg-violet-50 rounded-xl p-4 border border-violet-100">
+            <h3 class="font-bold text-violet-900">スモールスタート</h3>
+            <p class="text-sm text-violet-800 font-medium mt-0.5">特定部署・ツールでのクイックウィン創出</p>
+            <p class="text-xs text-violet-600 leading-relaxed mt-1">全社一斉導入ではなく、変化に前向きな部署・チームで小さく始め、目に見える成功体験（クイックウィン）を短期間で生み出します。</p>
+          </div>
+        </div>
+        <!-- Step 3 -->
+        <div class="road-step flex items-start gap-4">
+          <div class="flex-shrink-0 w-12 h-12 bg-teal-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md z-10">3</div>
+          <div class="flex-1 bg-teal-50 rounded-xl p-4 border border-teal-100">
+            <h3 class="font-bold text-teal-900">実践型スキルの習得</h3>
+            <p class="text-sm text-teal-800 font-medium mt-0.5">業務時間内学習のブロック確保 &amp; ハンズオン研修</p>
+            <p class="text-xs text-teal-600 leading-relaxed mt-1">週1回30分以上の学習時間を業務として公認し、実際の業務課題を題材にしたハンズオン形式で学びます。学習中は相互カバー体制で業務を支え合います。</p>
+          </div>
+        </div>
+        <!-- Step 4 -->
+        <div class="road-step flex items-start gap-4">
+          <div class="flex-shrink-0 w-12 h-12 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md z-10">4</div>
+          <div class="flex-1 bg-amber-50 rounded-xl p-4 border border-amber-100">
+            <h3 class="font-bold text-amber-900">全社展開 &amp; 評価反映</h3>
+            <p class="text-sm text-amber-800 font-medium mt-0.5">多能工化の推進 &amp; 人事評価・公的支援助成金の活用</p>
+            <p class="text-xs text-amber-700 leading-relaxed mt-1">成功事例を他部署へ横展開し、多能工化を推進。リスキリング成果を人事評価に反映させるとともに、人材開発支援助成金等の公的支援を最大限活用します。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Action Buttons ── -->
+    <div class="flex flex-wrap justify-center gap-3 mb-12 no-print anim-fade-up delay-4">
+      <button onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium rounded-xl shadow-sm transition-colors">
+        <i data-lucide="printer" class="w-4 h-4"></i>印刷 / PDF保存
+      </button>
+      <button onclick="backToForm()" class="inline-flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium rounded-xl shadow-sm transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>回答を修正する
+      </button>
+      <button onclick="resetAll()" class="inline-flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 hover:bg-gray-50 text-rose-600 font-medium rounded-xl shadow-sm transition-colors">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>最初からやり直す
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<footer class="no-print bg-white/50 border-t border-gray-200 py-5 mt-4">
+  <div class="max-w-5xl mx-auto px-4 text-center">
+    <p class="text-[11px] text-gray-400">&copy; 2026 自社課題診断チェックシート ― IT活用・生産性向上セルフアセスメント（大阪府リスキリング導入ガイドライン準拠版）</p>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ════════════════════════════════════════════════════════════ -->
+<script>
+/* ═══════════════════════════════════════════
+   DATA — 全5カテゴリー × 4問 = 20問
+   ═══════════════════════════════════════════ */
+const DATA = [
+  {
+    id: "cat1",
+    title: "カテゴリー1：働き方と業務プロセスの実態（脱・気合と根性・属人化）",
+    shortName: "働き方・残業実態",
+    description: "【現場課題】精神論や長時間労働への依存、特定担当者への業務集中（属人化）を診断します。",
+    icon: "flame",
+    stripClass: "cat-strip-1",
+    dotClass: "cat-dot-1",
+    questions: [
+      { text: "業務上のボトルネックが発生した際、仕組み化よりも「残業やマンパワー」でカバーする風土が根付いている。", negative: true },
+      { text: "経営層・管理職からの「残業を減らせ」に対して、具体的な業務削減や平準化の施策がなく、現場の不満や諦めが蔓延している。", negative: true },
+      { text: "「その担当者しか分からない」業務（情報サイロ）が放置されず、標準化やペア制（2人体制化）等が進められている。", negative: false },
+      { text: "誰が何の業務をどの程度抱えているか、グループウェアやカンバンボード等でリアルタイムに組織全体で可視化できている。", negative: false }
+    ]
+  },
+  {
+    id: "cat2",
+    title: "カテゴリー2：ツール活用と情報共有の効率（脱・ムダ会議・手作業）",
+    shortName: "ツール活用・自動化",
+    description: "【IT活用】非同期コミュニケーションと定型業務の自動化適応度を診断します。",
+    icon: "cpu",
+    stripClass: "cat-strip-2",
+    dotClass: "cat-dot-2",
+    questions: [
+      { text: "ちょっとした確認や報告のために全員の時間を奪う対面・オンライン会議を開かず、チャット等のスレッドを活用した「非同期」な情報共有が定着している。", negative: false },
+      { text: "重要な情報が個人のメールや口頭に埋もれず、共有のデジタルスペースに集約され、誰でも検索・閲覧できる状態が整っている。", negative: false },
+      { text: "毎日・毎週繰り返される定型的なデータ入力・転記・集計作業が、マクロやRPA等で自動化・効率化されている。", negative: false },
+      { text: "生成AIなどの最新テクノロジーを、日常の下書き作成や情報整理に活用し始める文化がある。", negative: false }
+    ]
+  },
+  {
+    id: "cat3",
+    title: "カテゴリー3：リスキリング方針策定・スキルの可視化（推進の土台づくり）",
+    shortName: "方針策定・スキル可視化",
+    description: "【戦略基盤】経営課題からの逆算によるスキル定義と、組織的なリスキリング方針の策定度を診断します。",
+    icon: "compass",
+    stripClass: "cat-strip-3",
+    dotClass: "cat-dot-3",
+    questions: [
+      { text: "自社の経営課題・業務ボトルネックから逆算して「今、社員に必要なスキル」を具体的に定義できている。", negative: false },
+      { text: "社員一人ひとりの現状スキルが棚卸・可視化（スキルマップ等）され、育成計画の基礎データとして活用されている。", negative: false },
+      { text: "「なぜリスキリングが必要か」が経営層から全社に明確に発信され、現場が目的を理解した上で取り組めている。", negative: false },
+      { text: "国や自治体の公的支援制度（人材開発支援助成金、大阪府リスキリング支援等）を把握し、活用を検討・申請できている。", negative: false }
+    ]
+  },
+  {
+    id: "cat4",
+    title: "カテゴリー4：学習環境の整備・伴走支援体制（実践的学びの基盤）",
+    shortName: "学習環境・伴走支援",
+    description: "【学習基盤】業務時間内の学習保障・相互カバー体制・心理的安全性の確保度を診断します。",
+    icon: "book-open",
+    stripClass: "cat-strip-4",
+    dotClass: "cat-dot-4",
+    questions: [
+      { text: "業務時間内に学習時間を公式にブロック確保（例：週1回30分以上）し、「学ぶこと＝業務」として組織的に公認している。", negative: false },
+      { text: "学習中の担当者の業務を周囲がカバーできる「相互カバー（ペア/チーム）体制」が構築されている。", negative: false },
+      { text: "座学だけでなく、実際の業務課題を題材にした実践型・ハンズオン形式の研修やOJTが設計されている。", negative: false },
+      { text: "「ITは難しい」「自分には無理」という心理的抵抗に対して、否定せず段階的に「便利さ」を体感させるサポート（伴走支援）がある。", negative: false }
+    ]
+  },
+  {
+    id: "cat5",
+    title: "カテゴリー5：実務投入・成果の定着と評価（組織への浸透）",
+    shortName: "実務投入・評価定着",
+    description: "【成果定着】習得スキルの実務投入、多能工化の推進、人事評価への反映度を診断します。",
+    icon: "award",
+    stripClass: "cat-strip-5",
+    dotClass: "cat-dot-5",
+    questions: [
+      { text: "研修で習得したスキルを、実際の業務プロジェクトやタスクに即座に投入・実践できる機会が用意されている。", negative: false },
+      { text: "一人が複数の業務を担える「多能工化」が推進され、特定個人への依存リスクが低減されている。", negative: false },
+      { text: "リスキリングへの取り組みや成果が、人事評価・処遇（昇給・昇格等）に具体的に反映される仕組みがある。", negative: false },
+      { text: "小さな成功事例（クイックウィン）を社内で共有・表彰し、他部署への横展開を組織的に推進している。", negative: false }
+    ]
+  }
+];
+
+const TOTAL_Q = 20;
+const LS_KEY = "it_diag_answers_v2";
+
+/* ═══════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════ */
+let answers = {};   // "catIdx-qIdx" => score (0|1|2)
+let chartInstance = null;
+
+/* ═══════════════════════════════════════════
+   LOCALSTORAGE
+   ═══════════════════════════════════════════ */
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(answers)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const d = localStorage.getItem(LS_KEY);
+    if (d) answers = JSON.parse(d);
+  } catch(e) {}
+}
+
+/* ═══════════════════════════════════════════
+   RENDER QUESTIONS
+   ═══════════════════════════════════════════ */
+function renderForm() {
+  const mount = document.getElementById("questionsMount");
+  mount.innerHTML = "";
+
+  DATA.forEach((cat, ci) => {
+    const card = document.createElement("div");
+    card.className = `category-card bg-white rounded-2xl shadow-sm border border-gray-100 mb-6 overflow-hidden anim-fade-up delay-${Math.min(ci+1,5)}`;
+
+    card.innerHTML = `
+      <div class="${cat.stripClass} px-5 py-4">
+        <h3 class="font-bold text-gray-900 flex items-center gap-2 text-sm sm:text-base">
+          <i data-lucide="${cat.icon}" class="w-5 h-5 opacity-80"></i>${cat.title}
+        </h3>
+        <p class="text-xs text-gray-500 mt-1 ml-7">${cat.description}</p>
+      </div>
+      <div class="p-5 sm:p-6 space-y-6">
+        ${cat.questions.map((q, qi) => buildQuestion(ci, qi, q)).join("")}
+      </div>`;
+
+    mount.appendChild(card);
+  });
+
+  // Restore saved selections
+  Object.entries(answers).forEach(([key, score]) => {
+    const block = document.getElementById("q-" + key);
+    if (!block) return;
+    const ci = parseInt(key.split("-")[0]);
+    const qi = parseInt(key.split("-")[1]);
+    const neg = DATA[ci].questions[qi].negative;
+    highlightBtn(block, score, neg);
+  });
+
+  lucide.createIcons();
+  refreshProgress();
+}
+
+function buildQuestion(ci, qi, q) {
+  const key = `${ci}-${qi}`;
+  const num = ci * 4 + qi + 1;
+
+  // For negative-phrased questions: "当てはまる"=0pt, "やや…"=1pt, "当てはまらない"=2pt
+  // For positive-phrased questions: "できている"=2pt, "あまり…"=1pt, "できていない"=0pt
+  let btnHtml;
+  if (q.negative) {
+    btnHtml = `
+      <button type="button" class="answer-btn flex-1 min-w-[96px] px-3 py-2.5 text-sm font-medium border-2 border-rose-200 bg-rose-50 text-rose-700 rounded-xl"
+        data-type="poor" onclick="pick('${key}',0,this)">
+        <span class="flex items-center justify-center gap-1"><i data-lucide="circle-check" class="w-4 h-4"></i>当てはまる</span>
+      </button>
+      <button type="button" class="answer-btn flex-1 min-w-[96px] px-3 py-2.5 text-sm font-medium border-2 border-amber-200 bg-amber-50 text-amber-700 rounded-xl"
+        data-type="fair" onclick="pick('${key}',1,this)">
+        <span class="flex items-center justify-center gap-1"><i data-lucide="circle-minus" class="w-4 h-4"></i>やや当てはまる</span>
+      </button>
+      <button type="button" class="answer-btn flex-1 min-w-[96px] px-3 py-2.5 text-sm font-medium border-2 border-teal-200 bg-teal-50 text-teal-700 rounded-xl"
+        data-type="good" onclick="pick('${key}',2,this)">
+        <span class="flex items-center justify-center gap-1"><i data-lucide="circle-x" class="w-4 h-4"></i>当てはまらない</span>
+      </button>`;
+  } else {
+    btnHtml = `
+      <button type="button" class="answer-btn flex-1 min-w-[96px] px-3 py-2.5 text-sm font-medium border-2 border-teal-200 bg-teal-50 text-teal-700 rounded-xl"
+        data-type="good" onclick="pick('${key}',2,this)">
+        <span class="flex items-center justify-center gap-1"><i data-lucide="circle-check" class="w-4 h-4"></i>できている</span>
+      </button>
+      <button type="button" class="answer-btn flex-1 min-w-[96px] px-3 py-2.5 text-sm font-medium border-2 border-amber-200 bg-amber-50 text-amber-700 rounded-xl"
+        data-type="fair" onclick="pick('${key}',1,this)">
+        <span class="flex items-center justify-center gap-1"><i data-lucide="circle-minus" class="w-4 h-4"></i>あまりできていない</span>
+      </button>
+      <button type="button" class="answer-btn flex-1 min-w-[96px] px-3 py-2.5 text-sm font-medium border-2 border-rose-200 bg-rose-50 text-rose-700 rounded-xl"
+        data-type="poor" onclick="pick('${key}',0,this)">
+        <span class="flex items-center justify-center gap-1"><i data-lucide="circle-x" class="w-4 h-4"></i>できていない</span>
+      </button>`;
+  }
+
+  return `
+    <div class="question-block" id="q-${key}">
+      <p class="text-sm text-gray-700 mb-3 leading-relaxed">
+        <span class="inline-flex items-center justify-center w-6 h-6 bg-gray-200 text-gray-600 rounded-full text-xs font-bold mr-1 align-middle">${num}</span>
+        ${q.text}
+      </p>
+      <div class="flex flex-wrap gap-2">${btnHtml}</div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   PICK ANSWER
+   ═══════════════════════════════════════════ */
+function pick(key, score, el) {
+  answers[key] = score;
+  saveState();
+
+  const block = el.closest(".question-block");
+  const ci = parseInt(key.split("-")[0]);
+  const qi = parseInt(key.split("-")[1]);
+  const neg = DATA[ci].questions[qi].negative;
+  highlightBtn(block, score, neg);
+  refreshProgress();
+}
+
+function highlightBtn(block, score, negative) {
+  block.querySelectorAll(".answer-btn").forEach(b => b.classList.remove("sel-good","sel-fair","sel-poor"));
+
+  // Determine which button to highlight
+  // For negative questions: score 0 → first btn (poor/当てはまる), 1 → second (fair), 2 → third (good/当てはまらない)
+  // For positive questions: score 2 → first btn (good/できている), 1 → second (fair), 0 → third (poor/できていない)
+  const btns = block.querySelectorAll(".answer-btn");
+  let targetIdx, selClass;
+
+  if (negative) {
+    if (score === 0) { targetIdx = 0; selClass = "sel-poor"; }
+    else if (score === 1) { targetIdx = 1; selClass = "sel-fair"; }
+    else { targetIdx = 2; selClass = "sel-good"; }
+  } else {
+    if (score === 2) { targetIdx = 0; selClass = "sel-good"; }
+    else if (score === 1) { targetIdx = 1; selClass = "sel-fair"; }
+    else { targetIdx = 2; selClass = "sel-poor"; }
+  }
+
+  if (btns[targetIdx]) btns[targetIdx].classList.add(selClass);
+}
+
+/* ═══════════════════════════════════════════
+   PROGRESS
+   ═══════════════════════════════════════════ */
+function refreshProgress() {
+  const n = Object.keys(answers).length;
+  const pct = Math.round(n / TOTAL_Q * 100);
+  document.getElementById("progressText").textContent = `${n} / ${TOTAL_Q} 完了 (${pct}%)`;
+  document.getElementById("progressFill").style.width = pct + "%";
+
+  const wrap = document.getElementById("submitWrap");
+  if (n >= TOTAL_Q) {
+    wrap.style.display = "block";
+    wrap.classList.add("anim-fade-up");
+  } else {
+    wrap.style.display = "none";
+  }
+}
+
+/* ═══════════════════════════════════════════
+   CALCULATE
+   ═══════════════════════════════════════════ */
+function calc() {
+  let total = 0;
+  const catScores = [];
+
+  DATA.forEach((cat, ci) => {
+    let cs = 0;
+    cat.questions.forEach((_, qi) => { cs += (answers[`${ci}-${qi}`] ?? 0); });
+    catScores.push(cs);
+    total += cs;
+  });
+
+  const score100 = Math.round(total * 2.5);
+  const catPcts = catScores.map(s => Math.round(s / 8 * 100));
+
+  let rank, label, comment, cls;
+  if (score100 >= 85) {
+    rank="S"; label="先進的「仕組み化・リスキリング」自走組織";
+    comment="素晴らしい成果です！IT活用と組織的リスキリング体制の両方が高度に機能しています。この水準を維持しつつ、データドリブン経営やAI活用の次のフェーズを見据えた進化を目指しましょう。";
+    cls="rank-S";
+  } else if (score100 >= 70) {
+    rank="A"; label="脱・根性論の標準組織（部分改善で更なる飛躍が可能）";
+    comment="良好な水準です。多くの領域でIT活用やリスキリング推進が進んでいますが、一部に改善余地があります。ボトルネック項目に集中投資することで、自走組織（Sランク）への飛躍が期待できます。";
+    cls="rank-A";
+  } else if (score100 >= 50) {
+    rank="B"; label="気合と根性の限界警戒領域（リスキリング環境の整備が急務）";
+    comment="注意が必要です。精神論や属人化への依存がまだ多く残り、リスキリング推進体制も不十分です。まずは「業務の棚卸」と「スモールスタート」で短期の成功体験を生み出し、改善の勢いをつけてください。";
+    cls="rank-B";
+  } else {
+    rank="C"; label="精神論依存・学習機会未整備の緊急改善エリア";
+    comment="早急な対策が必要です。長時間労働や属人化への依存度が高く、組織的な学習環境もほとんど整備されていません。まずは経営層のコミットメントを得た上で、Step 1「業務の棚卸」から着手してください。公的支援制度（助成金等）の活用も強く推奨します。";
+    cls="rank-C";
+  }
+
+  return { total, score100, catScores, catPcts, rank, label, comment, cls };
+}
+
+/* ═══════════════════════════════════════════
+   SHOW RESULTS
+   ═══════════════════════════════════════════ */
+function showResults() {
+  if (Object.keys(answers).length < TOTAL_Q) {
+    // Scroll to first unanswered
+    for (let c=0; c<DATA.length; c++) {
+      for (let q=0; q<DATA[c].questions.length; q++) {
+        if (answers[`${c}-${q}`] === undefined) {
+          const el = document.getElementById(`q-${c}-${q}`);
+          if (el) {
+            el.scrollIntoView({ behavior:"smooth", block:"center" });
+            el.classList.add("ring-2","ring-rose-400","rounded-xl","p-2","bg-rose-50/50");
+            setTimeout(() => el.classList.remove("ring-2","ring-rose-400","rounded-xl","p-2","bg-rose-50/50"), 2500);
+          }
+          return;
+        }
+      }
+    }
+    return;
+  }
+
+  const r = calc();
+
+  // Score ring
+  document.getElementById("totalScore").textContent = r.score100;
+  const ring = document.getElementById("scoreRing");
+  ring.style.setProperty("--ring-pct", r.score100);
+  let ringColor;
+  if (r.score100 >= 85) ringColor = "#f59e0b";
+  else if (r.score100 >= 70) ringColor = "#10b981";
+  else if (r.score100 >= 50) ringColor = "#f59e0b";
+  else ringColor = "#f43f5e";
+  ring.style.setProperty("--ring-color", ringColor);
+
+  // Rank badge
+  const badge = document.getElementById("rankBadge");
+  badge.textContent = r.rank + "ランク";
+  badge.className = "text-2xl font-extrabold px-5 py-2 rounded-xl shadow-md tracking-wide " + r.cls;
+  document.getElementById("rankLabel").textContent = r.label;
+  document.getElementById("rankComment").textContent = r.comment;
+  document.getElementById("rawInfo").textContent = `素点: ${r.total} / 40 点（×2.5 = ${r.score100}点）`;
+
+  // Radar
+  renderRadar(r.catPcts);
+
+  // Category score list
+  renderCatList(r.catPcts);
+
+  // Bottlenecks
+  renderBottlenecks();
+
+  // Print date
+  document.getElementById("printDate").textContent = new Date().toLocaleDateString("ja-JP", { year:"numeric", month:"long", day:"numeric" });
+
+  // Toggle sections
+  document.getElementById("formSection").style.display = "none";
+  document.getElementById("introCard").style.display = "none";
+  document.getElementById("progressBar").style.display = "none";
+  document.getElementById("resultSection").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ═══════════════════════════════════════════
+   RADAR CHART
+   ═══════════════════════════════════════════ */
+function renderRadar(pcts) {
+  const ctx = document.getElementById("radarCanvas").getContext("2d");
+  if (chartInstance) chartInstance.destroy();
+
+  chartInstance = new Chart(ctx, {
+    type: "radar",
+    data: {
+      labels: DATA.map(c => c.shortName),
+      datasets: [{
+        label: "達成度 (%)",
+        data: pcts,
+        backgroundColor: "rgba(99,102,241,.14)",
+        borderColor: "rgba(99,102,241,.75)",
+        borderWidth: 2.5,
+        pointBackgroundColor: "rgba(99,102,241,1)",
+        pointBorderColor: "#fff",
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `達成度: ${ctx.parsed.r}%` } }
+      },
+      scales: {
+        r: {
+          beginAtZero: true, min: 0, max: 100,
+          ticks: { stepSize: 25, font: { size: 10 }, color: "#9ca3af", backdropColor: "transparent" },
+          grid: { color: "rgba(0,0,0,.06)" },
+          angleLines: { color: "rgba(0,0,0,.06)" },
+          pointLabels: { font: { size: 11, weight: "600", family: "'Noto Sans JP', sans-serif" }, color: "#374151" }
+        }
+      },
+      animation: { duration: 1100, easing: "easeOutQuart" }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════
+   CATEGORY SCORE LIST
+   ═══════════════════════════════════════════ */
+function renderCatList(pcts) {
+  document.getElementById("catScoreList").innerHTML = DATA.map((c, i) => {
+    const p = pcts[i];
+    let tag, tcls;
+    if (p >= 75) { tag="良好"; tcls="text-teal-700 bg-teal-50"; }
+    else if (p >= 50) { tag="要改善"; tcls="text-amber-700 bg-amber-50"; }
+    else { tag="要注意"; tcls="text-rose-700 bg-rose-50"; }
+    return `<div class="flex items-center gap-2 p-2 rounded-lg bg-gray-50">
+      <div class="w-3 h-3 rounded-full flex-shrink-0 ${c.dotClass}"></div>
+      <span class="text-xs text-gray-700 flex-1 font-medium truncate">${c.shortName}</span>
+      <span class="text-xs font-bold text-gray-900 tabular-nums">${p}%</span>
+      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${tcls}">${tag}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ═══════════════════════════════════════════
+   BOTTLENECKS
+   ═══════════════════════════════════════════ */
+function renderBottlenecks() {
+  const items = [];
+  DATA.forEach((cat, ci) => {
+    cat.questions.forEach((q, qi) => {
+      if (answers[`${ci}-${qi}`] === 0) {
+        items.push({ cat: cat.shortName, text: q.text, num: ci*4+qi+1, dotClass: cat.dotClass });
+      }
+    });
+  });
+
+  const box = document.getElementById("bnList");
+  if (!items.length) {
+    box.innerHTML = `<div class="text-center py-6">
+      <div class="inline-flex items-center justify-center w-12 h-12 bg-teal-100 rounded-full mb-3"><i data-lucide="check-circle-2" class="w-6 h-6 text-teal-600"></i></div>
+      <p class="text-sm text-gray-600 font-medium">「0点」の項目はありません。引き続き改善活動を継続してください。</p>
+    </div>`;
+  } else {
+    box.innerHTML = `<p class="text-sm text-gray-500 mb-3">以下の <strong class="text-rose-600">${items.length}件</strong> が「できていない（0点）」と評価されています。優先的に改善に取り組んでください。</p>
+    <div class="space-y-2">${items.map(it => `
+      <div class="bn-card bg-rose-50 rounded-lg p-3 pl-4">
+        <div class="flex items-start gap-2">
+          <span class="flex-shrink-0 inline-flex items-center justify-center w-5 h-5 bg-rose-200 text-rose-700 rounded-full text-[10px] font-bold mt-0.5">Q${it.num}</span>
+          <div>
+            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wide">${it.cat}</span>
+            <p class="text-xs text-gray-700 leading-relaxed mt-0.5">${it.text}</p>
+          </div>
+        </div>
+      </div>`).join("")}</div>`;
+  }
+  lucide.createIcons();
+}
+
+/* ═══════════════════════════════════════════
+   DEMO DATA (Bランク相当)
+   ═══════════════════════════════════════════ */
+function loadDemo() {
+  // B-rank realistic pattern: total raw ≈ 22 → 55点
+  const demo = [
+    [0, 0, 1, 1],  // Cat1: bad culture persists, some progress on visibility
+    [1, 1, 0, 1],  // Cat2: some async, search OK, no automation, some AI
+    [1, 0, 1, 0],  // Cat3: some skill def, no map, purpose shared partly, no subsidies
+    [1, 1, 1, 1],  // Cat4: some learning time, partial cover, some hands-on, some support
+    [1, 0, 1, 0]   // Cat5: some practice, no multi-skill, some eval, no sharing
+  ];
+
+  answers = {};
+  demo.forEach((arr, ci) => arr.forEach((s, qi) => { answers[`${ci}-${qi}`] = s; }));
+  saveState();
+
+  // Visual sync
+  DATA.forEach((cat, ci) => cat.questions.forEach((q, qi) => {
+    const block = document.getElementById(`q-${ci}-${qi}`);
+    if (block) highlightBtn(block, answers[`${ci}-${qi}`], q.negative);
+  }));
+
+  refreshProgress();
+  setTimeout(() => showResults(), 350);
+}
+
+/* ═══════════════════════════════════════════
+   RESET / BACK
+   ═══════════════════════════════════════════ */
+function resetAll() {
+  answers = {};
+  saveState();
+  document.querySelectorAll(".answer-btn").forEach(b => b.classList.remove("sel-good","sel-fair","sel-poor"));
+  refreshProgress();
+  document.getElementById("formSection").style.display = "block";
+  document.getElementById("introCard").style.display = "block";
+  document.getElementById("progressBar").style.display = "block";
+  document.getElementById("resultSection").style.display = "none";
+  document.getElementById("submitWrap").style.display = "none";
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function backToForm() {
+  document.getElementById("formSection").style.display = "block";
+  document.getElementById("introCard").style.display = "block";
+  document.getElementById("progressBar").style.display = "block";
+  document.getElementById("resultSection").style.display = "none";
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+document.addEventListener("DOMContentLoaded", () => {
+  loadState();
+  renderForm();
+});
+</script>
+</body>
+</html>

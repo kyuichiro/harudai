@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>外商顧客紹介管理 - ロール別画面遷移モックアップ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       モダン・ミニマル業務UIベーススタイル（ロール別カラーアクセント対応）
+       ========================================================================== */
+    body {
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fafafa;
+      color: #18181b;
+      font-size: 13.5px;
+    }
+    .app-header {
+      background-color: #ffffff;
+      color: #18181b;
+      border-bottom: 1px solid #e4e4e7;
+      border-top: 4px solid var(--role-accent, #1e3a8a);
+      transition: border-color 0.2s ease;
+    }
+    .app-header .sub-breadcrumb {
+      color: #71717a;
+    }
+    .app-header .user-pill {
+      background-color: var(--role-tint, #f4f4f5);
+      color: #18181b;
+      border-color: var(--role-border, #e4e4e7);
+    }
+    .app-sub-header {
+      background-color: #ffffff;
+      color: #52525b;
+      border-bottom: 1px solid #e4e4e7;
+    }
+    .nav-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      border-bottom: 2px solid transparent;
+      color: #71717a;
+      transition: color 0.15s ease;
+    }
+    .nav-tab:hover {
+      color: #18181b;
+    }
+    .nav-tab.active {
+      border-bottom-color: var(--role-accent, #1e3a8a);
+      color: var(--role-accent, #1e3a8a);
+      font-weight: 700;
+    }
+    .card-surface {
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 6px;
+    }
+    .custom-section-block {
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 6px;
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .custom-section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #18181b;
+      border-bottom: 1px solid #f4f4f5;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .dept-notice-banner {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      margin-bottom: 16px;
+    }
+    .btn-custom-action {
+      background-color: var(--role-accent, #1e3a8a);
+      color: #ffffff;
+      border: 1px solid var(--role-accent, #1e3a8a);
+      border-radius: 5px;
+      padding: 7px 15px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn-custom-action:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .btn-custom-action:disabled {
+      background-color: #e4e4e7 !important;
+      border-color: #d4d4d8 !important;
+      color: #a1a1aa !important;
+      cursor: not-allowed;
+    }
+    .status-badge {
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #e4e4e7;
+      background-color: #f4f4f5;
+      color: #27272a;
+      display: inline-block;
+    }
+    .status-badge::before {
+      content: "● ";
+      font-size: 9px;
+      margin-right: 3px;
+    }
+    .status-1::before { color: #3b82f6; }
+    .status-2::before { color: #1e3a8a; }
+    .status-3::before { color: #d97706; }
+    .status-4::before { color: #059669; }
+    .status-5::before { color: #db2777; }
+    .status-6::before { color: #71717a; }
+
+    .stagnation-warning {
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 3px solid #dc2626;
+      color: #991b1b;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .action-guide-banner {
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 3px solid #d97706;
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .handover-next-banner {
+      background-color: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #15803d;
+      color: #14532d;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .screen-id-tag {
+      font-family: 'Inter', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background-color: #f4f4f5;
+      border: 1px solid #d4d4d8;
+      color: #52525b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- デモ操作補助バー（画面遷移図・データ初期化） -->
+  <div class="bg-zinc-900 text-zinc-200 px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 sticky top-0 z-50">
+    <div class="flex items-center gap-2">
+      <span class="font-semibold text-zinc-200">外商顧客紹介管理 画面遷移モックアップ</span>
+      <span class="text-zinc-500 hidden sm:inline">| 仕様書 P01〜P04 画面遷移ロジック準拠</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="toggleFlowGuide()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-2.5 py-1 rounded text-zinc-200 transition">
+        画面遷移図 ＆ バトンリレー確認
+      </button>
+      <button onclick="resetDemoData()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-2.5 py-1 rounded text-zinc-400 hover:text-white transition">
+        データ初期化
+      </button>
+    </div>
+  </div>
+
+  <!-- 画面遷移図＆バトンリレー確認パネル（折りたたみ可能） -->
+  <div id="flowGuidePanel" class="hidden bg-zinc-800 text-zinc-100 px-4 py-3.5 border-b border-zinc-700 text-xs">
+    <div class="max-w-7xl mx-auto space-y-3">
+      <div class="flex justify-between items-center">
+        <span class="font-bold text-amber-300">全体画面遷移ロジック（P01 → P02 → P03 / P04 → P04-A〜D）</span>
+        <button onclick="toggleFlowGuide()" class="text-zinc-400 hover:text-white">閉じる &times;</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <div class="bg-zinc-900/90 border border-zinc-700 p-2.5 rounded">
+          <div class="font-bold text-rose-300">Step 1: 紹介者（外商 一郎）</div>
+          <div class="text-zinc-400 text-[11px] mt-0.5">P01 → P02 → P03(起票) → P04</div>
+          <div class="text-zinc-300 mt-1">新規紹介カードを起票（ステータス1）し、法人営業へ引き継ぎ</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-zinc-700 p-2.5 rounded">
+          <div class="font-bold text-sky-300">Step 2: 法人営業（法人営業 太郎）</div>
+          <div class="text-zinc-400 text-[11px] mt-0.5">P01 → P02 → P04 → P04-A(アサイン)</div>
+          <div class="text-zinc-300 mt-1">顧客コード付与＋窓口・管理者指名（ステータス2）</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-zinc-700 p-2.5 rounded">
+          <div class="font-bold text-purple-300">Step 3: 営業管理者（阿倍野所長）</div>
+          <div class="text-zinc-400 text-[11px] mt-0.5">P01 → P02 → P04 → P04-A(担当指名)</div>
+          <div class="text-zinc-300 mt-1">現場の「営業担当者（CF14）」を指名して現場へ引き継ぎ</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-zinc-700 p-2.5 rounded">
+          <div class="font-bold text-amber-300">Step 4: 営業担当者（現場営業 次郎）</div>
+          <div class="text-zinc-400 text-[11px] mt-0.5">P01 → P02 → P04 → P04-B / P04-C</div>
+          <div class="text-zinc-300 mt-1">ステイタス更新（ステータス3）→ 引渡報告（ステータス4）</div>
+        </div>
+        <div class="bg-zinc-900/90 border border-zinc-700 p-2.5 rounded">
+          <div class="font-bold text-emerald-300">Step 5: 法人営業（法人営業 太郎）</div>
+          <div class="text-zinc-400 text-[11px] mt-0.5">P01 → P02 → P04 → P04-D(請求精算)</div>
+          <div class="text-zinc-300 mt-1">請求書依頼書作成・送付（ステータス5）→ 完了クローズ（ステータス6）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       [P01] ログイン画面（仮アカウント選択）
+       ========================================================================== -->
+  <div id="page-login" class="flex-1 flex flex-col justify-center items-center px-4 py-10">
+    <div class="max-w-4xl w-full space-y-6">
+      
+      <!-- システムタイトルヘッダー -->
+      <div class="text-center space-y-1.5">
+        <div class="flex items-center justify-center gap-2">
+          <span class="screen-id-tag">P01: ログイン画面</span>
+          <span class="text-xs font-bold tracking-widest text-zinc-500 uppercase">Customer Referral System</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900">外商顧客紹介管理システム</h1>
+        <p class="text-xs sm:text-sm text-zinc-600">
+          ログインする仮アカウントを選択すると、各ロール専用のマイページ（P02）へ遷移します。
+        </p>
+      </div>
+
+      <!-- 仮アカウント選択カード一覧 -->
+      <div class="card-surface p-5 sm:p-6">
+        <div class="flex flex-wrap justify-between items-center border-b border-zinc-200 pb-3 mb-4 gap-2">
+          <h2 class="text-base font-bold text-zinc-900">ロール別 仮アカウント選択（ワンクリックログイン）</h2>
+          <span class="text-xs text-zinc-500">※処理した案件は次担当者の「対応待ちタスク」へ自動連携されます</span>
+        </div>
+
+        <div id="loginAccountGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- JSで5アカウント生成 -->
+        </div>
+      </div>
+
+      <div class="text-center text-xs text-zinc-500">
+        2026/10/15最新仕様（顧客カルテ・4アサイン体制・View Customize適用）準拠モックアップ
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       ログイン後共通シェル（ヘッダー＋ナビゲーション＋P02/P03/P04/P04-Sub）
+       ========================================================================== -->
+  <div id="authenticated-shell" class="hidden flex-1 flex flex-col">
+    
+    <!-- アプリケーションヘッダー -->
+    <header class="app-header">
+      <div class="max-w-7xl mx-auto px-4 pt-3 pb-2.5 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <div class="sub-breadcrumb text-[11px] flex items-center gap-1.5">
+            <span id="currentScreenIdBadge" class="screen-id-tag">P02</span>
+            <span>外商顧客紹介管理</span> <span>&raquo;</span> <span id="headerBreadcrumb">マイページ（対応待ち一覧）</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5 cursor-pointer" onclick="navigateTo('home')">
+            外商顧客紹介管理
+          </h1>
+        </div>
+
+        <!-- ログイン中ユーザー情報＆ログアウト（P01へ戻る） -->
+        <div class="flex items-center gap-2.5">
+          <div class="user-pill text-xs px-3 py-1.5 rounded border flex items-center gap-1.5">
+            <span id="currentRoleDot" class="inline-block w-2 h-2 rounded-full"></span>
+            <span class="opacity-75">ログイン中:</span>
+            <span id="currentUserName" class="font-bold">-</span>
+            <span class="mx-0.5 opacity-40">|</span>
+            <span id="currentRoleBadge" class="font-bold">-</span>
+          </div>
+          <button onclick="logout()" class="bg-white text-zinc-900 hover:bg-zinc-100 border border-zinc-300 px-3 py-1.5 rounded text-xs font-bold transition">
+            ログアウト（P01へ戻る）
+          </button>
+        </div>
+      </div>
+
+      <!-- ロール別ナビゲーションタブ -->
+      <nav class="app-sub-header px-4">
+        <div class="max-w-7xl mx-auto flex gap-1 overflow-x-auto" id="mainNavTabs">
+          <!-- JSでロールに応じてタブ生成 -->
+        </div>
+      </nav>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5">
+
+      <!-- [P02] ロール別マイページ（ホーム / 対応待ちダッシュボード） -->
+      <section id="page-home" class="hidden space-y-5">
+        <div id="homeRoleBanner" class="card-surface p-4 sm:p-5 flex flex-wrap justify-between items-center gap-4 border-l-4">
+          <div>
+            <div class="text-xs font-bold flex items-center gap-1.5" id="homeRoleSub">ロール専用ホーム</div>
+            <h2 class="text-lg font-bold mt-0.5" id="homeWelcomeTitle">マイページ</h2>
+            <p class="text-xs text-zinc-600 mt-1" id="homeRoleDesc"></p>
+          </div>
+          <div id="homePrimaryAction"></div>
+        </div>
+
+        <div id="homeDashboardContent" class="space-y-5"></div>
+      </section>
+
+      <!-- [P03] 新規顧客紹介カード起票画面（紹介者・法人営業のみ遷移可） -->
+      <section id="page-new" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="navigateTo('home')" class="text-xs font-bold hover:underline" style="color: var(--role-accent, #1e3a8a)">
+            &laquo; P02: マイページへ戻る
+          </button>
+          <span class="screen-id-tag">P03: 新規顧客紹介カード起票画面</span>
+        </div>
+
+        <div class="card-surface p-5 sm:p-6">
+          <div class="border-b border-zinc-200 pb-3 mb-4">
+            <h2 class="text-lg font-bold">新規顧客紹介カード 起票</h2>
+            <p class="text-xs text-zinc-600 mt-1">
+              外商顧客の紹介情報を入力してください。「紹介カードを登録する」を押下すると、ステータス「1. 新規紹介（カード作成）」として登録され、顧客カルテ詳細画面（P04）へ自動遷移します。
+            </p>
+          </div>
+
+          <form id="newTicketForm" onsubmit="submitNewTicket(event)" class="space-y-4 text-xs">
+            <div class="custom-section-block !my-0">
+              <div class="custom-section-title">【フェーズ①】顧客情報カード 入力項目（CF01〜CF08）</div>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-bold text-zinc-700 mb-1">CF01 担当外商係員 <span class="text-rose-600">*</span></label>
+                  <input id="new-cf1" type="text" required class="w-full border border-zinc-300 px-3 py-2 bg-white rounded">
+                </div>
+                <div>
+                  <label class="block font-bold text-zinc-700 mb-1">CF02 顧客氏名 <span class="text-rose-600">*</span></label>
+                  <input id="new-cf2" type="text" required placeholder="例：大阪 太郎 様" class="w-full border border-zinc-300 px-3 py-2 bg-white rounded">
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-bold text-zinc-700 mb-1">CF03 郵便番号・住所 <span class="text-rose-600">*</span></label>
+                  <input id="new-cf3" type="text" required placeholder="例：〒543-0001 大阪市天王寺区上本町6-1-55" class="w-full border border-zinc-300 px-3 py-2 bg-white rounded">
+                </div>
+                <div>
+                  <label class="block font-bold text-zinc-700 mb-1">CF04 連絡先電話番号 <span class="text-rose-600">*</span></label>
+                  <input id="new-cf4" type="text" required placeholder="例：090-1111-2222" class="w-full border border-zinc-300 px-3 py-2 bg-white font-mono rounded">
+                </div>
+                <div>
+                  <label class="block font-bold text-zinc-700 mb-1">CF05 メールアドレス</label>
+                  <input id="new-cf5" type="email" placeholder="example@kintetsu-dept.co.jp" class="w-full border border-zinc-300 px-3 py-2 bg-white font-mono rounded">
+                </div>
+                <div>
+                  <label class="block font-bold text-zinc-700 mb-1">CF06 口座ランク</label>
+                  <select id="new-cf6" class="w-full border border-zinc-300 px-3 py-2 bg-white rounded">
+                    <option value="ローレルコート特別顧客（プラチナ）">ローレルコート特別顧客（プラチナ）</option>
+                    <option value="ローレルコート特別顧客（ゴールド）">ローレルコート特別顧客（ゴールド）</option>
+                    <option value="外商ロイヤル会員">外商ロイヤル会員</option>
+                    <option value="外商一般">外商一般</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-zinc-700 mb-1">CF08 担当部(tag) 複数選択可 <span class="text-rose-600">*</span></label>
+                  <div class="flex flex-wrap gap-4 pt-1.5">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" name="new-cf8" value="仲介" checked> <span>仲介</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" name="new-cf8" value="リフォーム"> <span>リフォーム</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" name="new-cf8" value="戸建て/マンション"> <span>戸建て/マンション</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-bold text-zinc-700 mb-1">CF07 備考（相談内容）</label>
+                  <textarea id="new-cf7" rows="4" placeholder="ご要望・購入希望物件・売却相談内容・連絡希望時間帯などをご記入ください" class="w-full border border-zinc-300 px-3 py-2 bg-white rounded"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+              <button type="button" onclick="navigateTo('home')" class="px-4 py-2 border border-zinc-300 bg-white text-zinc-700 font-semibold hover:bg-zinc-50 rounded">
+                キャンセル（P02へ戻る）
+              </button>
+              <button type="submit" class="btn-custom-action px-5 py-2">
+                紹介カードを登録する（P04へ遷移）
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- [P04] 顧客カルテ詳細画面（View Customize適用画面） -->
+      <section id="page-detail" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button onclick="navigateTo('home')" class="text-xs font-bold hover:underline" style="color: var(--role-accent, #1e3a8a)">
+            &laquo; P02: マイページ（一覧）へ戻る
+          </button>
+          <div class="flex items-center gap-2">
+            <span class="screen-id-tag">P04: 顧客カルテ詳細画面</span>
+            <button onclick="simulateStagnation()" class="text-xs bg-white hover:bg-rose-50 text-rose-800 border border-rose-300 px-2.5 py-1 rounded font-semibold transition">
+              更新日を8日前に設定（滞留アラーム確認）
+            </button>
+          </div>
+        </div>
+
+        <div class="card-surface p-4 sm:p-6">
+          
+          <!-- 工程完了後の「次担当者バトンリレー遷移パネル」 -->
+          <div id="handoverNextPanel" class="handover-next-banner hidden">
+            <!-- JSで次担当者へのワンクリック切替またはログアウト案内を表示 -->
+          </div>
+
+          <!-- 7日滞留アラーム -->
+          <div id="stagnationWarningBox" class="stagnation-warning hidden">
+            <b>【滞留アラーム】</b> この案件は最終更新から <b id="stagnationDays">8日</b> 経過しています。状況の確認・追記を行ってください。
+          </div>
+
+          <!-- ロール別「次のアクション」ガイドバナー -->
+          <div id="roleActionGuideBox" class="action-guide-banner hidden"></div>
+
+          <!-- 外商連絡通知アナウンス -->
+          <div class="dept-notice-banner flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <b>連絡要綱：</b> 顧客への初回連絡後、下記へTEL必要：近鉄百貨店 上本町店 外商推進部 田中様 (TEL: 06-6775-XXXX)
+            </div>
+            <span class="text-[11px] opacity-75">※View Customize自動挿入</span>
+          </div>
+
+          <!-- チケットヘッダー情報 -->
+          <div class="flex flex-wrap justify-between items-start gap-4 border-b border-zinc-200 pb-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-zinc-600">顧客紹介カルテ <span id="detailTicketId" class="font-mono">#1024</span></span>
+                <span id="detailStatusBadge" class="status-badge status-2">2. カルテ割り当て済み</span>
+              </div>
+              <h2 id="detailSubject" class="text-lg sm:text-xl font-bold mt-1.5"></h2>
+              <p class="text-xs opacity-70 mt-1">
+                起票者: <span id="detailAuthor"></span> ｜ 作成日: <span id="detailCreated"></span> ｜ 最終更新: <span id="detailUpdated" class="font-semibold"></span>
+              </p>
+            </div>
+            
+            <!-- ステータス遷移コントロール -->
+            <div id="statusTransitionBox" class="bg-zinc-50 p-2.5 border border-zinc-200 rounded min-w-[260px]">
+              <div class="text-[11px] font-bold text-zinc-600 mb-1">現在の工程ステータス</div>
+              <div id="statusTransitionControls"></div>
+            </div>
+          </div>
+
+          <!-- ======================================================================
+               View Customize 4セクション領域
+               ====================================================================== -->
+          <div class="mt-3">
+            
+            <!-- 【フェーズ①】顧客情報カード -->
+            <div class="custom-section-block">
+              <div class="custom-section-title flex justify-between items-center">
+                <span>【フェーズ①】顧客情報カード（外商員記入）</span>
+                <button onclick="openActionPage('edit-phase1')" id="btnEditPhase1" class="text-xs bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 px-2.5 py-0.5 rounded font-semibold transition">
+                  編集する
+                </button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0">CF01 担当外商係員</span>
+                  <span id="val-cf1" class="font-semibold"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0">CF02 顧客氏名</span>
+                  <span id="val-cf2" class="font-bold"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0">CF03 郵便番号・住所</span>
+                  <span id="val-cf3"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0">CF04 連絡先電話番号</span>
+                  <span id="val-cf4" class="font-mono"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0">CF05 メールアドレス</span>
+                  <span id="val-cf5" class="font-mono"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0">CF06 口座ランク</span>
+                  <span id="val-cf6" class="font-semibold"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1 md:col-span-2">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0">CF08 担当部(tag)</span>
+                  <div id="val-cf8" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div class="flex flex-col sm:flex-row md:col-span-2 pt-1">
+                  <span class="w-40 text-zinc-500 font-medium shrink-0 mb-1 sm:mb-0">CF07 備考（相談内容）</span>
+                  <div id="val-cf7" class="bg-zinc-50/70 p-2.5 border border-zinc-200 rounded w-full whitespace-pre-line text-xs leading-relaxed"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 【フェーズ②】顧客カルテ (法人営業設定・4アサイン体制) -->
+            <div class="custom-section-block">
+              <div class="custom-section-title flex justify-between items-center">
+                <span>【フェーズ②】顧客カルテ（法人営業設定・4アサイン体制）</span>
+                <button onclick="openActionPage('P04-A')" id="btnEditPhase2" class="btn-custom-action text-xs py-1 px-3">
+                  P04-A: カルテ設定・担当者アサイン画面へ &raquo;
+                </button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-44 text-zinc-500 font-medium shrink-0">CF10 顧客コード</span>
+                  <span id="val-cf10" class="font-mono font-bold text-blue-950"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-44 text-zinc-500 font-medium shrink-0">CF11 法人営業担当者</span>
+                  <span id="val-cf11" class="font-semibold"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-44 text-zinc-500 font-medium shrink-0">CF12 営業窓口担当者</span>
+                  <span id="val-cf12" class="font-semibold"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1">
+                  <span class="w-44 text-zinc-500 font-medium shrink-0">CF13 営業管理者</span>
+                  <span id="val-cf13" class="font-semibold"></span>
+                </div>
+                <div class="flex border-b border-zinc-200/80 py-1.5 md:col-span-2 bg-zinc-100/80 px-2 rounded">
+                  <span class="w-44 text-zinc-800 font-bold shrink-0">CF14 営業担当者（現場）</span>
+                  <span id="val-cf14" class="font-bold text-blue-950"></span>
+                </div>
+                <div class="flex flex-col sm:flex-row md:col-span-2 pt-1">
+                  <span class="w-44 text-zinc-500 font-medium shrink-0 mb-1 sm:mb-0">CF09 備考（法人営業）</span>
+                  <div id="val-cf9" class="bg-zinc-50/70 p-2.5 border border-zinc-200 rounded w-full whitespace-pre-line text-xs leading-relaxed"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 【フェーズ③】進捗追記 (営業担当者更新) -->
+            <div class="custom-section-block">
+              <div class="custom-section-title flex justify-between items-center">
+                <span>【フェーズ③】進捗追記（営業担当者更新）</span>
+                <button onclick="openActionPage('P04-B')" id="btnEditPhase3" class="btn-custom-action text-xs py-1 px-3">
+                  P04-B: ステイタス・次回予定を更新する &raquo;
+                </button>
+              </div>
+              <div class="grid grid-cols-1 gap-y-2.5">
+                <div class="flex items-center border-b border-zinc-200/80 pb-2">
+                  <span class="w-44 text-zinc-500 font-medium shrink-0">CF15 最新ステイタス</span>
+                  <span id="val-cf15" class="font-bold px-2.5 py-0.5 border text-xs rounded"></span>
+                </div>
+                <div class="flex flex-col sm:flex-row pt-0.5">
+                  <span class="w-44 text-zinc-500 font-medium shrink-0 mb-1 sm:mb-0">CF16 自由記述/次回予定</span>
+                  <div id="val-cf16" class="bg-zinc-50/70 p-2.5 border border-zinc-200 rounded w-full whitespace-pre-line text-xs leading-relaxed"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 【フェーズ④】成約・引渡 & 請求精算連携 -->
+            <div class="custom-section-block">
+              <div class="custom-section-title">
+                <span>【フェーズ④】成約・引渡 & 請求精算連携</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-zinc-50/60 p-3 border border-zinc-200 rounded flex flex-col justify-between gap-2">
+                  <div>
+                    <div class="text-xs text-zinc-500 font-bold mb-1">CF17 引渡報告フラグ/日（営業担当者）</div>
+                    <div id="val-cf17" class="font-semibold"></div>
+                    <div id="val-cf17-file" class="text-xs text-blue-900 mt-1 font-mono"></div>
+                  </div>
+                  <div id="box-act-handover">
+                    <button onclick="openActionPage('P04-C')" class="btn-custom-action text-xs py-1 px-3">
+                      P04-C: 引渡報告する（エビデンス添付） &raquo;
+                    </button>
+                  </div>
+                </div>
+                <div class="bg-zinc-50/60 p-3 border border-zinc-200 rounded flex flex-col justify-between gap-2">
+                  <div>
+                    <div class="text-xs text-zinc-500 font-bold mb-1">CF18 請求書依頼書送付（法人営業）</div>
+                    <div id="val-cf18" class="font-semibold"></div>
+                    <div id="val-cf18-file" class="text-xs text-blue-900 mt-1 font-mono"></div>
+                  </div>
+                  <div id="box-act-invoice" class="flex flex-wrap gap-2">
+                    <button onclick="createInvoiceRequest()" class="bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 px-2.5 py-1 rounded text-xs font-semibold">
+                      請求書依頼書を作成
+                    </button>
+                    <button onclick="openActionPage('P04-D')" class="btn-custom-action text-xs py-1 px-3">
+                      P04-D: 請求書依頼書を送付する &raquo;
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 営業窓口担当者用：確認コメント追記フォーム -->
+          <div id="windowCommentBox" class="hidden mt-5 pt-4 border-t border-zinc-200">
+            <div class="text-xs font-bold text-zinc-700 mb-2">確認コメント・連絡事項の追記（営業窓口担当者）</div>
+            <div class="flex gap-2">
+              <input id="windowCommentInput" type="text" placeholder="例：更新から7日が経過しているため、現場担当者へ進捗確認依頼済み。" class="flex-1 border border-zinc-300 px-3 py-1.5 text-xs bg-white rounded">
+              <button onclick="submitWindowComment()" class="btn-custom-action text-xs">コメントを投稿</button>
+            </div>
+          </div>
+
+          <!-- 更新履歴（Redmine ジャーナル風） -->
+          <div class="mt-6 pt-5 border-t border-zinc-200">
+            <h3 class="text-xs font-bold text-zinc-700 mb-2.5">更新履歴・操作ログ（バトンリレー履歴）</h3>
+            <div id="journalList" class="space-y-2"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- [P04-A〜D] 各業務アクション専用ページ（画面遷移型フォーム） -->
+      <section id="page-action" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="navigateTo('detail', currentTicketId)" class="text-xs font-bold hover:underline" style="color: var(--role-accent, #1e3a8a)">
+            &laquo; P04: 顧客カルテ詳細（#<span id="actionBackTicketId"></span>）へ戻る
+          </button>
+          <span class="screen-id-tag" id="actionPageScreenId">P04-A</span>
+        </div>
+
+        <div class="card-surface p-5 sm:p-6">
+          <div class="border-b border-zinc-200 pb-3 mb-4">
+            <div class="text-xs font-bold text-zinc-500" id="actionTicketSummary"></div>
+            <h2 class="text-lg font-bold mt-0.5" id="actionPageTitle">アクションタイトル</h2>
+          </div>
+
+          <div id="actionPageBody" class="space-y-4 text-xs">
+            <!-- JSで業務ごとの専用フォームを描画 -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- トースト通知エリア -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // ==========================================================================
+    // 画面遷移図開閉
+    // ==========================================================================
+    function toggleFlowGuide() {
+      document.getElementById('flowGuidePanel').classList.toggle('hidden');
+    }
+
+    // ==========================================================================
+    // 仮アカウント定義（仕様書 第2章準拠 ＋ ロール別カラー）
+    // ==========================================================================
+    const ACCOUNTS = [
+      {
+        id: 'referrer',
+        stepBadge: 'Step 1（起票）',
+        roleName: '紹介者（外商員）',
+        userName: '外商 一郎',
+        dept: '上本町店 外商推進部',
+        loginId: 'gaisho_ichiro',
+        theme: {
+          accent: '#881337',
+          tint: '#fff1f2',
+          border: '#fecdd3',
+          badgeBg: 'bg-rose-50 text-rose-900 border-rose-200',
+          cardBorder: 'border-l-rose-800',
+          dot: 'bg-rose-800'
+        },
+        desc: '【フェーズ①】新規顧客紹介カードの起票（P03）および、自身が紹介した顧客の進捗状況の確認を行います。'
+      },
+      {
+        id: 'corp_sales',
+        stepBadge: 'Step 2 & Step 5（カルテ作成・精算）',
+        roleName: '法人営業担当者',
+        userName: '法人営業 太郎',
+        dept: '法人営業部',
+        loginId: 'hojin_taro',
+        theme: {
+          accent: '#1e3a8a',
+          tint: '#eff6ff',
+          border: '#bfdbfe',
+          badgeBg: 'bg-blue-50 text-blue-900 border-blue-200',
+          cardBorder: 'border-l-blue-900',
+          dot: 'bg-blue-900'
+        },
+        desc: '【フェーズ②】顧客コード付与・窓口/管理者アサイン（P04-A）、および【フェーズ④】請求書依頼書作成・送付（P04-D）を行います。'
+      },
+      {
+        id: 'sales_window',
+        stepBadge: '全体モニタリング',
+        roleName: '営業窓口担当者',
+        userName: '窓口 花子',
+        dept: '住宅流通部 営業窓口',
+        loginId: 'madoguchi_hanako',
+        theme: {
+          accent: '#0f766e',
+          tint: '#f0fdfa',
+          border: '#99f6e4',
+          badgeBg: 'bg-teal-50 text-teal-900 border-teal-200',
+          cardBorder: 'border-l-teal-700',
+          dot: 'bg-teal-700'
+        },
+        desc: '【全体】担当部署に割り当てられたカルテの進捗状況および7日滞留アラームのモニタリング・コメント追記を行います。'
+      },
+      {
+        id: 'sales_manager',
+        stepBadge: 'Step 3（現場担当指名）',
+        roleName: '営業管理者（所長）',
+        userName: '阿倍野所長 健司',
+        dept: '阿倍野営業所',
+        loginId: 'shochou_kenji',
+        theme: {
+          accent: '#581c87',
+          tint: '#faf5ff',
+          border: '#e9d5ff',
+          badgeBg: 'bg-purple-50 text-purple-900 border-purple-200',
+          cardBorder: 'border-l-purple-800',
+          dot: 'bg-purple-800'
+        },
+        desc: '【フェーズ②/③】法人営業から割り当てられたカルテに対し、現場の「営業担当者（CF14）」を指名（P04-A）します。'
+      },
+      {
+        id: 'sales_rep',
+        stepBadge: 'Step 4（商談・引渡報告）',
+        roleName: '営業担当者（現場）',
+        userName: '現場営業 次郎',
+        dept: '阿倍野営業所',
+        loginId: 'eigyo_jiro',
+        theme: {
+          accent: '#b45309',
+          tint: '#fffbeb',
+          border: '#fde68a',
+          badgeBg: 'bg-amber-50 text-amber-900 border-amber-200',
+          cardBorder: 'border-l-amber-700',
+          dot: 'bg-amber-700'
+        },
+        desc: '【フェーズ③】初回面談・商談ステイタス更新（P04-B）、および【フェーズ④】引渡完了報告・エビデンス添付（P04-C）を行います。'
+      }
+    ];
+
+    // ==========================================================================
+    // 初期サンプルデータ生成関数
+    // ==========================================================================
+    function getInitialTickets() {
+      return [
+        {
+          id: 1025,
+          status: '1. 新規紹介（カード作成）',
+          created: '2026-11-16',
+          updated: '2026-11-16',
+          author: '外商 一郎',
+          cf1: '上本町店 外商推進部 外商 一郎',
+          cf2: '難波 浩二 様',
+          cf3: '〒542-0076 大阪市中央区難波5-1-60',
+          cf4: '06-6644-1234',
+          cf5: 'k.namba@example.jp',
+          cf6: '外商ロイヤル会員',
+          cf7: '投資用ワンルームマンションまたは収益物件の購入相談。予算5,000万円前後。',
+          cf8: ['仲介'],
+          cf9: '',
+          cf10: '',
+          cf11: '',
+          cf12: '',
+          cf13: '',
+          cf14: '',
+          cf15: '未面談',
+          cf16: '',
+          cf17: '',
+          cf17File: '',
+          cf18: '',
+          cf18File: '',
+          journals: [
+            { date: '2026-11-16 11:00', user: '外商 一郎（紹介者）', text: '新規顧客紹介カードを起票しました。（法人営業担当者のカルテ設定待ち）' }
+          ]
+        },
+        {
+          id: 1024,
+          status: '2. カルテ割り当て済み',
+          created: '2026-11-10',
+          updated: '2026-11-15',
+          author: '外商 一郎',
+          cf1: '上本町店 外商推進部 外商 一郎',
+          cf2: '阿倍野 健一 様',
+          cf3: '〒545-0052 大阪市阿倍野区阿倍野筋1-1-43',
+          cf4: '090-1234-5678',
+          cf5: 'k.abeno@example.co.jp',
+          cf6: 'ローレルコート特別顧客（ゴールド）',
+          cf7: '現在お住まいの戸建てを売却し、駅近の分譲マンション（3LDK・予算7,000万円前後）への住み替えをご希望。まずは査定から相談したいとのこと。',
+          cf8: ['仲介', '戸建て/マンション'],
+          cf9: '上本町店・外商お得意様です。住み替えに伴う売却査定および購入物件のご提案をお願いします。初回連絡後、外商担当への報告TEL必須。',
+          cf10: 'KNT-2026-0842',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 花子（住宅流通部）',
+          cf13: '阿倍野所長 健司',
+          cf14: '',
+          cf15: '未面談',
+          cf16: '',
+          cf17: '',
+          cf17File: '',
+          cf18: '',
+          cf18File: '',
+          journals: [
+            { date: '2026-11-10 10:15', user: '外商 一郎（紹介者）', text: '新規顧客紹介カードを起票しました。' },
+            { date: '2026-11-15 14:30', user: '法人営業 太郎（法人営業）', text: '顧客コード「KNT-2026-0842」を付与し、窓口（窓口 花子）・管理者（阿倍野所長 健司）をアサインしました。' }
+          ]
+        },
+        {
+          id: 1023,
+          status: '3. 対応中（未面談/面談/商談）',
+          created: '2026-11-01',
+          updated: '2026-11-05',
+          author: '外商 佐藤',
+          cf1: 'あべのハルカス外商部 佐藤 誠',
+          cf2: '天王寺 美咲 様',
+          cf3: '〒543-0055 大阪市天王寺区悲田院町10-39',
+          cf4: '080-9876-5432',
+          cf5: 'm.tennoji@example.jp',
+          cf6: '外商ロイヤル会員',
+          cf7: 'ご実家の全面リフォーム（水回り＋LDK拡張）のご相談。予算1,500万円程度。',
+          cf8: ['リフォーム'],
+          cf9: '住宅流通部・リフォーム担当へ連携。現地調査の日程調整を優先してください。',
+          cf10: 'KNT-2026-0839',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 花子（住宅流通部）',
+          cf13: '阿倍野所長 健司',
+          cf14: '現場営業 次郎',
+          cf15: '商談(継続)',
+          cf16: '11/05 初回現地調査完了。次回 11/20 ショールーム同行および概算見積提示予定。',
+          cf17: '',
+          cf17File: '',
+          cf18: '',
+          cf18File: '',
+          journals: [
+            { date: '2026-11-01 09:00', user: '外商 佐藤（紹介者）', text: '新規紹介カードを起票しました。' },
+            { date: '2026-11-05 17:20', user: '現場営業 次郎（営業担当者）', text: '最新ステイタスを「商談(継続)」に更新しました。' }
+          ]
+        },
+        {
+          id: 1021,
+          status: '4. 引渡完了',
+          created: '2026-09-15',
+          updated: '2026-11-14',
+          author: '外商 一郎',
+          cf1: '上本町店 外商推進部 外商 一郎',
+          cf2: '生駒 裕子 様',
+          cf3: '〒630-0257 奈良県生駒市元町1-1',
+          cf4: '0743-74-5566',
+          cf5: 'y.ikoma@example.ne.jp',
+          cf6: 'ローレルコート特別顧客（プラチナ）',
+          cf7: '新築戸建て購入および旧宅売却の仲介案件。',
+          cf8: ['仲介', '戸建て/マンション'],
+          cf9: '成約後、百貨店との紹介手数料精算対象案件です。',
+          cf10: 'KNT-2026-0790',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 花子（住宅流通部）',
+          cf13: '阿倍野所長 健司',
+          cf14: '現場営業 次郎',
+          cf15: '終了',
+          cf16: '11/14 決済・鍵引渡し完了。',
+          cf17: '2026-11-14（引渡完了済）',
+          cf17File: '引渡確認書_生駒様_押印済.pdf',
+          cf18: '',
+          cf18File: '',
+          journals: [
+            { date: '2026-11-14 16:00', user: '現場営業 次郎（営業担当者）', text: '引渡完了報告を実施しました。（添付: 引渡確認書_生駒様_押印済.pdf）' }
+          ]
+        }
+      ];
+    }
+
+    let tickets = getInitialTickets();
+    let currentAccount = null;
+    let currentTicketId = 1024;
+    let lastCompletedHandover = null; // 工程完了直後のバトンリレー誘導情報
+
+    // ==========================================================================
+    // 初期化・ログイン画面（P01）レンダリング
+    // ==========================================================================
+    window.onload = function() {
+      renderLoginScreen();
+    };
+
+    function resetDemoData() {
+      tickets = getInitialTickets();
+      lastCompletedHandover = null;
+      showToast('サンプルデータを初期状態にリセットしました。');
+      if (currentAccount) {
+        navigateTo('home');
+      } else {
+        renderLoginScreen();
+      }
+    }
+
+    function renderLoginScreen() {
+      const grid = document.getElementById('loginAccountGrid');
+      grid.innerHTML = ACCOUNTS.map(acc => {
+        const pendingCount = getPendingTicketsForAccount(acc).length;
+        return `
+          <div onclick="loginAs('${acc.id}')" class="group border border-zinc-300 border-l-4 ${acc.theme.cardBorder} hover:border-zinc-400 bg-white hover:bg-zinc-50/70 p-4 rounded cursor-pointer transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex justify-between items-center gap-2 mb-2">
+                <span class="text-[11px] font-bold px-2 py-0.5 border rounded ${acc.theme.badgeBg} flex items-center gap-1.5">
+                  <span class="inline-block w-1.5 h-1.5 rounded-full ${acc.theme.dot}"></span>
+                  ${acc.roleName}（${acc.stepBadge}）
+                </span>
+                ${pendingCount > 0 ? `<span class="text-[11px] font-bold px-2 py-0.5 bg-zinc-900 text-white rounded">対応待ち: ${pendingCount}件</span>` : ''}
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-base font-bold text-zinc-900">${acc.userName}</span>
+                <span class="text-xs text-zinc-500">（${acc.dept}）</span>
+              </div>
+              <div class="text-[11px] text-zinc-400 mt-0.5 font-mono">ID: ${acc.loginId}</div>
+              <p class="text-xs text-zinc-600 mt-2 leading-relaxed">${acc.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-zinc-100">
+              <button type="button" class="w-full py-2 px-3 rounded text-xs font-bold text-white flex items-center justify-between transition group-hover:opacity-90" style="background-color: ${acc.theme.accent}">
+                <span>${acc.userName} としてログイン</span>
+                <span>P02: マイページへ &raquo;</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loginAs(accountId, targetPage = 'home', targetTicketId = null) {
+      currentAccount = ACCOUNTS.find(a => a.id === accountId);
+      if (!currentAccount) return;
+
+      document.documentElement.style.setProperty('--role-accent', currentAccount.theme.accent);
+      document.documentElement.style.setProperty('--role-tint', currentAccount.theme.tint);
+      document.documentElement.style.setProperty('--role-border', currentAccount.theme.border);
+
+      document.getElementById('page-login').classList.add('hidden');
+      document.getElementById('authenticated-shell').classList.remove('hidden');
+
+      document.getElementById('currentRoleDot').className = `inline-block w-2 h-2 rounded-full ${currentAccount.theme.dot}`;
+      document.getElementById('currentUserName').textContent = `${currentAccount.userName}（${currentAccount.dept}）`;
+      document.getElementById('currentRoleBadge').textContent = currentAccount.roleName;
+      document.getElementById('currentRoleBadge').style.color = currentAccount.theme.accent;
+
+      renderNavTabs();
+      navigateTo(targetPage, targetTicketId);
+      showToast(`「${currentAccount.userName}（${currentAccount.roleName}）」としてログインしました。`);
+    }
+
+    function logout() {
+      currentAccount = null;
+      lastCompletedHandover = null;
+      document.getElementById('authenticated-shell').classList.add('hidden');
+      document.getElementById('page-login').classList.remove('hidden');
+      renderLoginScreen();
+      showToast('ログアウトしました（P01: ログイン画面へ戻りました）。');
+    }
+
+    // ==========================================================================
+    // ナビゲーション・画面遷移ルーター（P02 / P03 / P04 / P04-A〜D）
+    // ==========================================================================
+    function renderNavTabs() {
+      const nav = document.getElementById('mainNavTabs');
+      const canCreate = (currentAccount.id === 'referrer' || currentAccount.id === 'corp_sales');
+
+      let html = `
+        <button onclick="navigateTo('home')" id="nav-tab-home" class="nav-tab whitespace-nowrap">
+          P02: マイページ（担当案件一覧）
+        </button>
+      `;
+      if (canCreate) {
+        html += `
+          <button onclick="navigateTo('new')" id="nav-tab-new" class="nav-tab whitespace-nowrap">
+            P03: + 新規顧客紹介カード起票
+          </button>
+        `;
+      }
+      html += `
+        <button onclick="navigateTo('detail', currentTicketId)" id="nav-tab-detail" class="nav-tab whitespace-nowrap">
+          P04: 顧客カルテ詳細 (#${currentTicketId})
+        </button>
+      `;
+      nav.innerHTML = html;
+    }
+
+    function navigateTo(pageName, ticketId = null, actionScreenCode = null) {
+      if (ticketId) currentTicketId = ticketId;
+
+      ['home', 'new', 'detail', 'action'].forEach(p => {
+        document.getElementById(`page-${p}`).classList.add('hidden');
+      });
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+      const screenIdBadge = document.getElementById('currentScreenIdBadge');
+
+      if (pageName === 'home') {
+        lastCompletedHandover = null;
+        document.getElementById('page-home').classList.remove('hidden');
+        document.getElementById('nav-tab-home')?.classList.add('active');
+        screenIdBadge.textContent = 'P02';
+        document.getElementById('headerBreadcrumb').textContent = 'マイページ（対応待ち・担当一覧）';
+        renderHomeDashboard();
+      } else if (pageName === 'new') {
+        lastCompletedHandover = null;
+        document.getElementById('page-new').classList.remove('hidden');
+        document.getElementById('nav-tab-new')?.classList.add('active');
+        screenIdBadge.textContent = 'P03';
+        document.getElementById('headerBreadcrumb').textContent = '新規顧客紹介カード起票';
+        document.getElementById('new-cf1').value = `${currentAccount.dept} ${currentAccount.userName}`;
+      } else if (pageName === 'detail') {
+        document.getElementById('page-detail').classList.remove('hidden');
+        renderNavTabs();
+        document.getElementById('nav-tab-detail')?.classList.add('active');
+        screenIdBadge.textContent = 'P04';
+        document.getElementById('headerBreadcrumb').textContent = `顧客カルテ詳細 #${currentTicketId}`;
+        renderTicketDetail(currentTicketId);
+      } else if (pageName === 'action') {
+        document.getElementById('page-action').classList.remove('hidden');
+        document.getElementById('nav-tab-detail')?.classList.add('active');
+        const code = actionScreenCode || 'P04-Sub';
+        screenIdBadge.textContent = code;
+        document.getElementById('headerBreadcrumb').textContent = `顧客カルテ #${currentTicketId} ＞ ${code}`;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==========================================================================
+    // ロール別マイページ（P02）レンダリング
+    // ==========================================================================
+    function getPendingTicketsForAccount(acc) {
+      if (acc.id === 'referrer') {
+        return tickets.filter(t => t.author === acc.userName && t.status === '1. 新規紹介（カード作成）');
+      }
+      if (acc.id === 'corp_sales') {
+        return tickets.filter(t => t.status === '1. 新規紹介（カード作成）' || t.status === '4. 引渡完了' || t.status === '5. 請求依頼中');
+      }
+      if (acc.id === 'sales_window') {
+        return tickets.filter(t => t.cf12.includes(acc.userName) && calcDiffDays(t.updated) >= 7 && t.status !== '6. 完了（請求済み）');
+      }
+      if (acc.id === 'sales_manager') {
+        return tickets.filter(t => t.cf13.includes(acc.userName) && (t.status === '2. カルテ割り当て済み' && !t.cf14));
+      }
+      if (acc.id === 'sales_rep') {
+        return tickets.filter(t => t.cf14 === acc.userName && (t.status === '2. カルテ割り当て済み' || t.status === '3. 対応中（未面談/面談/商談）'));
+      }
+      return [];
+    }
+
+    function renderHomeDashboard() {
+      const role = currentAccount.id;
+      const roleBanner = document.getElementById('homeRoleBanner');
+      const roleSub = document.getElementById('homeRoleSub');
+      const welcomeTitle = document.getElementById('homeWelcomeTitle');
+      const roleDesc = document.getElementById('homeRoleDesc');
+      const primaryAction = document.getElementById('homePrimaryAction');
+      const content = document.getElementById('homeDashboardContent');
+
+      roleBanner.className = `card-surface p-4 sm:p-5 flex flex-wrap justify-between items-center gap-4 border-l-4 ${currentAccount.theme.cardBorder}`;
+      roleSub.innerHTML = `<span class="inline-block w-2 h-2 rounded-full ${currentAccount.theme.dot}"></span> <span style="color: ${currentAccount.theme.accent}">P02: ${currentAccount.roleName} 専用マイページ</span>`;
+      welcomeTitle.textContent = `${currentAccount.userName} 様の業務ダッシュボード`;
+      primaryAction.innerHTML = '';
+
+      if (role === 'referrer') {
+        roleDesc.textContent = '新規の顧客紹介カードの起票（P03）と、ご自身が紹介されたお客様の最新進捗をご確認いただけます。';
+        primaryAction.innerHTML = `
+          <button onclick="navigateTo('new')" class="btn-custom-action px-4 py-2.5 text-sm">
+            ＋ 新規顧客紹介カードを起票する（P03へ）
+          </button>
+        `;
+        const myTickets = tickets.filter(t => t.author === currentAccount.userName);
+        content.innerHTML = `
+          ${renderTicketTableCard('自分が紹介した顧客一覧（' + myTickets.length + '件）', '行をクリックすると P04: 顧客カルテ詳細画面へ遷移します（他外商員の案件は非表示）。', myTickets, true)}
+        `;
+
+      } else if (role === 'corp_sales') {
+        roleDesc.textContent = '外商員からの新規紹介カードの受付（顧客コード付与・窓口/管理者アサイン）および、引渡完了後の請求精算処理を行います。';
+        primaryAction.innerHTML = `
+          <button onclick="navigateTo('new')" class="btn-custom-action px-4 py-2">
+            ＋ 代理で新規紹介カードを起票（P03へ）
+          </button>
+        `;
+        const newQueue = tickets.filter(t => t.status === '1. 新規紹介（カード作成）');
+        const billingQueue = tickets.filter(t => t.status === '4. 引渡完了' || t.status === '5. 請求依頼中');
+        content.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="card-surface p-4 border-l-4 border-l-sky-600">
+              <div class="text-xs text-zinc-500 font-bold">【要対応①】新規紹介（カルテ未作成）</div>
+              <div class="text-2xl font-bold mt-1">${newQueue.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+            <div class="card-surface p-4 border-l-4 border-l-emerald-600">
+              <div class="text-xs text-zinc-500 font-bold">【要対応②】引渡完了・請求精算待ち</div>
+              <div class="text-2xl font-bold mt-1">${billingQueue.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+            <div class="card-surface p-4 border-l-4 border-l-zinc-600">
+              <div class="text-xs text-zinc-500 font-bold">全紹介カルテ総数</div>
+              <div class="text-2xl font-bold mt-1">${tickets.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+          </div>
+          ${renderTicketTableCard('【要対応①】新規紹介カード（顧客コード付与・アサイン待ち）', '行をクリックして P04: カルテ詳細へ遷移し、P04-A から窓口・管理者をアサインしてください。', newQueue)}
+          ${renderTicketTableCard('【要対応②】引渡完了済み（請求書依頼書作成・送付待ち）', '行をクリックして P04: カルテ詳細へ遷移し、P04-D から請求精算処理を行ってください。', billingQueue)}
+          ${renderTicketTableCard('すべての紹介カルテ一覧', '全フェーズの案件一覧です。', tickets)}
+        `;
+
+      } else if (role === 'sales_window') {
+        roleDesc.textContent = '担当部署に割り当てられた紹介カルテ全体の進行状況および、7日以上更新のない滞留案件をモニタリングします。';
+        const deptTickets = tickets.filter(t => t.cf12.includes(currentAccount.userName));
+        const stagnantTickets = deptTickets.filter(t => calcDiffDays(t.updated) >= 7 && t.status !== '6. 完了（請求済み）');
+        content.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="card-surface p-4 border-l-4 border-l-teal-700">
+              <div class="text-xs text-zinc-500 font-bold">担当部署（住宅流通部）の総カルテ数</div>
+              <div class="text-2xl font-bold mt-1">${deptTickets.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+            <div class="card-surface p-4 border-l-4 border-l-rose-600 bg-rose-50/30">
+              <div class="text-xs text-rose-800 font-bold">7日以上更新なし（滞留アラーム発生中）</div>
+              <div class="text-2xl font-bold text-rose-700 mt-1">${stagnantTickets.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+          </div>
+          ${stagnantTickets.length > 0 ? renderTicketTableCard('【要注意】7日滞留アラーム発生中の案件', '最終更新から7日以上経過しています。P04: カルテ詳細を開いて確認コメントを追記できます。', stagnantTickets) : ''}
+          ${renderTicketTableCard('担当部署の顧客カルテ一覧（閲覧・モニタリング）', '各案件の進捗状況を確認できます。', deptTickets)}
+        `;
+
+      } else if (role === 'sales_manager') {
+        roleDesc.textContent = '法人営業から割り当てられた案件への「現場営業担当者（CF14）」の指名・アサインと、自営業所の進捗管理を行います。';
+        const managedTickets = tickets.filter(t => t.cf13.includes(currentAccount.userName));
+        const unassigned = managedTickets.filter(t => t.status === '2. カルテ割り当て済み' && !t.cf14);
+        content.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="card-surface p-4 border-l-4 border-l-purple-800 bg-purple-50/20">
+              <div class="text-xs text-purple-900 font-bold">【要対応】現場「営業担当者」の未指名案件</div>
+              <div class="text-2xl font-bold text-purple-900 mt-1">${unassigned.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+            <div class="card-surface p-4 border-l-4 border-l-zinc-700">
+              <div class="text-xs text-zinc-500 font-bold">自営業所（阿倍野営業所）の管理案件数</div>
+              <div class="text-2xl font-bold mt-1">${managedTickets.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+          </div>
+          ${renderTicketTableCard('【要対応】現場営業担当者の指名待ちカルテ', '行をクリックして P04: カルテ詳細へ遷移し、P04-A から「CF14 営業担当者（現場）」を指名してください。', unassigned)}
+          ${renderTicketTableCard('自営業所の管理カルテ一覧', '現場担当者のアサイン状況および商談進捗を確認できます。', managedTickets)}
+        `;
+
+      } else if (role === 'sales_rep') {
+        roleDesc.textContent = '所長より指名された担当顧客の初回面談・商談ステイタス更新（P04-B）、および成約時の引渡完了報告（P04-C）を行います。';
+        const myAssigned = tickets.filter(t => t.cf14 === currentAccount.userName);
+        const activeTickets = myAssigned.filter(t => t.status === '2. カルテ割り当て済み' || t.status === '3. 対応中（未面談/面談/商談）');
+        content.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="card-surface p-4 border-l-4 border-l-amber-700">
+              <div class="text-xs text-zinc-500 font-bold">現在対応中の担当カルテ</div>
+              <div class="text-2xl font-bold mt-1">${activeTickets.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+            <div class="card-surface p-4 border-l-4 border-l-zinc-500">
+              <div class="text-xs text-zinc-500 font-bold">引渡完了・クローズ済み</div>
+              <div class="text-2xl font-bold mt-1">${myAssigned.length - activeTickets.length} <span class="text-xs font-normal">件</span></div>
+            </div>
+          </div>
+          ${renderTicketTableCard('自分の担当カルテ一覧（面談・商談・引渡報告）', '行をクリックして P04: カルテ詳細へ遷移し、ステイタス更新や引渡完了報告を行ってください。', myAssigned)}
+        `;
+      }
+    }
+
+    function renderTicketTableCard(title, subtitle, list, isReferrerView = false) {
+      if (list.length === 0) {
+        return `
+          <div class="card-surface p-4">
+            <h3 class="text-sm font-bold">${title}</h3>
+            <p class="text-xs text-zinc-500 mt-1">現在該当する案件はありません。</p>
+          </div>
+        `;
+      }
+
+      const rowsHtml = list.map(t => {
+        const diffDays = calcDiffDays(t.updated);
+        const isStagnant = diffDays >= 7 && t.status !== '6. 完了（請求済み）';
+        const tagsHtml = t.cf8.map(tag => `<span class="bg-zinc-100 border border-zinc-300 text-zinc-700 text-[11px] px-1.5 py-0.5 rounded">${tag}</span>`).join(' ');
+
+        let simpleProgress = '';
+        if (t.status.startsWith('1.')) simpleProgress = '受付待ち（法人営業確認中）';
+        else if (t.status.startsWith('2.')) simpleProgress = t.cf14 ? `担当者決定（${t.cf14}）` : '営業所へ割当済（担当者選定中）';
+        else if (t.status.startsWith('3.')) simpleProgress = `商談中（${t.cf15}）`;
+        else simpleProgress = '成約・引渡完了';
+
+        return `
+          <tr onclick="navigateTo('detail', ${t.id})" class="hover:bg-zinc-50 cursor-pointer transition">
+            <td class="py-2.5 px-3.5 font-mono font-bold text-blue-950">#${t.id}</td>
+            <td class="py-2.5 px-3.5"><span class="status-badge ${getStatusBadgeClass(t.status)}">${isReferrerView ? simpleProgress : t.status}</span></td>
+            <td class="py-2.5 px-3.5 font-bold">${t.cf2}</td>
+            <td class="py-2.5 px-3.5"><div class="flex flex-wrap gap-1">${tagsHtml}</div></td>
+            <td class="py-2.5 px-3.5 font-mono text-xs text-zinc-600">${t.cf10 || '<span class="opacity-40">未付与</span>'}</td>
+            <td class="py-2.5 px-3.5 text-xs font-semibold">${t.cf15}</td>
+            <td class="py-2.5 px-3.5 text-xs">${t.cf14 || '<span class="text-amber-700 font-semibold">未指名</span>'}</td>
+            <td class="py-2.5 px-3.5 text-xs font-mono">
+              <span class="${isStagnant ? 'text-rose-700 font-bold' : 'text-zinc-600'}">${t.updated}</span>
+              ${isStagnant ? `<span class="ml-1 bg-rose-100 text-rose-800 border border-rose-300 px-1.5 py-0.2 rounded text-[10px] font-bold">滞留${diffDays}日</span>` : ''}
+            </td>
+            <td class="py-2.5 px-3.5 text-right">
+              <span class="text-xs font-bold hover:underline" style="color: var(--role-accent, #1e3a8a)">P04詳細へ &raquo;</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="card-surface overflow-hidden">
+          <div class="px-4 py-3 bg-zinc-50/70 border-b border-zinc-200">
+            <h3 class="text-sm font-bold">${title}</h3>
+            <p class="text-xs text-zinc-500 mt-0.5">${subtitle}</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-100/60 border-b border-zinc-200 text-zinc-700 text-xs">
+                  <th class="py-2 px-3.5 font-bold">#</th>
+                  <th class="py-2 px-3.5 font-bold">${isReferrerView ? '進捗状況' : 'ステータス'}</th>
+                  <th class="py-2 px-3.5 font-bold">顧客氏名 (CF02)</th>
+                  <th class="py-2 px-3.5 font-bold">担当部(tag)</th>
+                  <th class="py-2 px-3.5 font-bold">顧客コード</th>
+                  <th class="py-2 px-3.5 font-bold">最新ステイタス</th>
+                  <th class="py-2 px-3.5 font-bold">営業担当者 (CF14)</th>
+                  <th class="py-2 px-3.5 font-bold">最終更新日</th>
+                  <th class="py-2 px-3.5 font-bold text-right">遷移</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200">${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================================================
+    // 新規起票フォーム送信処理（P03 -> P04遷移）
+    // ==========================================================================
+    function submitNewTicket(e) {
+      e.preventDefault();
+      const cf1 = document.getElementById('new-cf1').value.trim();
+      const cf2 = document.getElementById('new-cf2').value.trim();
+      const cf3 = document.getElementById('new-cf3').value.trim();
+      const cf4 = document.getElementById('new-cf4').value.trim();
+      const tags = Array.from(document.querySelectorAll('input[name="new-cf8"]:checked')).map(el => el.value);
+
+      if (tags.length === 0) {
+        showToast('CF08 担当部(tag)を1つ以上選択してください。');
+        return;
+      }
+
+      const newId = Math.max(...tickets.map(t => t.id)) + 1;
+      tickets.unshift({
+        id: newId,
+        status: '1. 新規紹介（カード作成）',
+        created: '2026-11-16',
+        updated: '2026-11-16',
+        author: currentAccount.userName,
+        cf1, cf2, cf3, cf4,
+        cf5: document.getElementById('new-cf5').value.trim(),
+        cf6: document.getElementById('new-cf6').value,
+        cf7: document.getElementById('new-cf7').value.trim(),
+        cf8: tags,
+        cf9: '', cf10: '', cf11: '', cf12: '', cf13: '', cf14: '',
+        cf15: '未面談', cf16: '', cf17: '', cf17File: '', cf18: '', cf18File: '',
+        journals: [
+          {
+            date: '2026-11-16 14:00',
+            user: `${currentAccount.userName}（${currentAccount.roleName}）`,
+            text: '新規顧客紹介カードを起票しました。'
+          }
+        ]
+      });
+
+      document.getElementById('newTicketForm').reset();
+      lastCompletedHandover = {
+        message: `新規紹介カード（#${newId}）の起票が完了しました。次の担当「法人営業担当者（法人営業 太郎）」へ引き継ぎます。`,
+        nextAccountId: 'corp_sales',
+        nextLabel: '法人営業 太郎（法人営業担当者）としてログインして P02 を見る &raquo;'
+      };
+      showToast(`新規紹介カルテ #${newId} を起票し、P04: 詳細画面へ遷移しました。`);
+      navigateTo('detail', newId);
+    }
+
+    // ==========================================================================
+    // 顧客カルテ詳細画面（P04）レンダリング＆ロール別権限制御
+    // ==========================================================================
+    function getStatusBadgeClass(status) {
+      if (status.startsWith('1.')) return 'status-1';
+      if (status.startsWith('2.')) return 'status-2';
+      if (status.startsWith('3.')) return 'status-3';
+      if (status.startsWith('4.')) return 'status-4';
+      if (status.startsWith('5.')) return 'status-5';
+      return 'status-6';
+    }
+
+    function calcDiffDays(dateStr) {
+      const updated = new Date(dateStr);
+      const now = new Date('2026-11-16');
+      return Math.floor((now - updated) / (1000 * 60 * 60 * 24));
+    }
+
+    function renderTicketDetail(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const role = currentAccount.id;
+
+      document.getElementById('detailTicketId').textContent = `#${t.id}`;
+      document.getElementById('detailSubject').textContent = `【外商紹介】${t.cf2}（${t.cf8.join('・')}相談）`;
+      document.getElementById('detailAuthor').textContent = t.author;
+      document.getElementById('detailCreated').textContent = t.created;
+      document.getElementById('detailUpdated').textContent = t.updated;
+
+      const statusBadge = document.getElementById('detailStatusBadge');
+      statusBadge.className = `status-badge ${getStatusBadgeClass(t.status)}`;
+      statusBadge.textContent = t.status;
+
+      // 工程完了後の「次担当者バトンリレー遷移パネル」
+      const handoverPanel = document.getElementById('handoverNextPanel');
+      if (lastCompletedHandover) {
+        handoverPanel.classList.remove('hidden');
+        handoverPanel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-bold">【工程完了・次担当者へのバトンリレー】</div>
+              <div class="mt-0.5">${lastCompletedHandover.message}</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="logout()" class="bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 px-3 py-1.5 rounded text-xs font-bold">
+                ログアウト（P01へ）
+              </button>
+              ${lastCompletedHandover.nextAccountId ? `
+                <button onclick="loginAs('${lastCompletedHandover.nextAccountId}', 'home')" class="bg-emerald-800 hover:bg-emerald-900 text-white px-3.5 py-1.5 rounded text-xs font-bold">
+                  ${lastCompletedHandover.nextLabel}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        handoverPanel.classList.add('hidden');
+      }
+
+      // 7日滞留アラーム
+      const diffDays = calcDiffDays(t.updated);
+      const warningBox = document.getElementById('stagnationWarningBox');
+      if (diffDays >= 7 && t.status !== '6. 完了（請求済み）') {
+        document.getElementById('stagnationDays').textContent = `${diffDays}日`;
+        warningBox.classList.remove('hidden');
+      } else {
+        warningBox.classList.add('hidden');
+      }
+
+      // ロール別の「次のアクション」ガイドバナー
+      const guideBox = document.getElementById('roleActionGuideBox');
+      guideBox.classList.add('hidden');
+      if (role === 'corp_sales' && t.status === '1. 新規紹介（カード作成）') {
+        guideBox.innerHTML = '<b>【次のアクション（法人営業担当者）】</b> 新規紹介カードが起票されました。「P04-A: カルテ設定・担当者アサイン画面へ」から<b>顧客コードの付与</b>および<b>営業窓口・営業管理者の指名</b>を行ってください。';
+        guideBox.classList.remove('hidden');
+      } else if (role === 'sales_manager' && t.status === '2. カルテ割り当て済み' && !t.cf14) {
+        guideBox.innerHTML = '<b>【次のアクション（営業管理者）】</b> 法人営業からカルテが割り当てられました。「P04-A: カルテ設定・担当者アサイン画面へ」から<b>現場の「営業担当者（CF14）」を指名</b>してください。';
+        guideBox.classList.remove('hidden');
+      } else if (role === 'sales_rep' && (t.status === '2. カルテ割り当て済み' || t.status === '3. 対応中（未面談/面談/商談）')) {
+        guideBox.innerHTML = '<b>【次のアクション（営業担当者）】</b> 顧客への初回連絡（および外商担当へのTEL報告）後、「P04-B: ステイタス・次回予定を更新する」から進捗を記録してください。成約・引渡時は「P04-C: 引渡報告する」を実行します。';
+        guideBox.classList.remove('hidden');
+      } else if (role === 'corp_sales' && (t.status === '4. 引渡完了' || t.status === '5. 請求依頼中')) {
+        guideBox.innerHTML = '<b>【次のアクション（法人営業担当者）】</b> 現場からの引渡報告が完了しています。フェーズ④より<b>請求書依頼書の作成・送付（P04-D）</b>および<b>請求完了（クローズ）</b>を行ってください。';
+        guideBox.classList.remove('hidden');
+      }
+
+      // 各フィールド値
+      document.getElementById('val-cf1').textContent = t.cf1 || '-';
+      document.getElementById('val-cf2').textContent = t.cf2 || '-';
+      document.getElementById('val-cf3').textContent = t.cf3 || '-';
+      document.getElementById('val-cf4').textContent = t.cf4 || '-';
+      document.getElementById('val-cf5').textContent = t.cf5 || '（未登録）';
+      document.getElementById('val-cf6').textContent = t.cf6 || '一般';
+      document.getElementById('val-cf7').textContent = t.cf7 || '（記載なし）';
+      document.getElementById('val-cf8').innerHTML = t.cf8.map(tag => 
+        `<span class="bg-zinc-800 text-white text-xs px-2 py-0.5 rounded font-semibold">${tag}</span>`
+      ).join(' ');
+
+      document.getElementById('val-cf10').textContent = t.cf10 || '（未付与）';
+      document.getElementById('val-cf11').textContent = t.cf11 || '（未設定）';
+      document.getElementById('val-cf12').textContent = t.cf12 || '（未指名）';
+      document.getElementById('val-cf13').textContent = t.cf13 || '（未指名）';
+      document.getElementById('val-cf14').innerHTML = t.cf14 ? t.cf14 : '<span class="text-amber-700">（未指名 - 営業管理者にて指名待ち）</span>';
+      document.getElementById('val-cf9').textContent = t.cf9 || '（法人営業からの共有事項なし）';
+
+      const cf15El = document.getElementById('val-cf15');
+      cf15El.textContent = t.cf15;
+      cf15El.className = 'font-bold px-2.5 py-0.5 border rounded text-xs bg-zinc-50 border-zinc-300 text-zinc-900';
+      document.getElementById('val-cf16').textContent = t.cf16 || '（予定・記述なし）';
+
+      document.getElementById('val-cf17').textContent = t.cf17 || '未報告';
+      document.getElementById('val-cf17-file').textContent = t.cf17File ? `添付資料: ${t.cf17File}` : '';
+      document.getElementById('val-cf18').textContent = t.cf18 || '未送付';
+      document.getElementById('val-cf18-file').textContent = t.cf18File ? `添付資料: ${t.cf18File}` : '';
+
+      // ステータス遷移ボックス表示
+      const transDiv = document.getElementById('statusTransitionControls');
+      if (role === 'corp_sales' && t.status === '5. 請求依頼中') {
+        transDiv.innerHTML = `
+          <button onclick="closeTicketAsBilled()" class="w-full btn-custom-action justify-center">
+            「6. 完了（請求済み）」としてクローズ &raquo;
+          </button>
+        `;
+      } else {
+        transDiv.innerHTML = `<span class="text-xs font-bold text-zinc-800">${t.status}</span>`;
+      }
+
+      // ロールに応じたボタンの表示・非表示制御
+      const canEdit1 = (role === 'referrer' && t.status === '1. 新規紹介（カード作成）') || role === 'corp_sales';
+      document.getElementById('btnEditPhase1').style.display = canEdit1 ? 'inline-block' : 'none';
+
+      const canEdit2 = (role === 'corp_sales' || role === 'sales_manager');
+      document.getElementById('btnEditPhase2').style.display = canEdit2 ? 'inline-flex' : 'none';
+
+      const canEdit3 = (role === 'sales_rep' || role === 'sales_manager');
+      document.getElementById('btnEditPhase3').style.display = canEdit3 ? 'inline-flex' : 'none';
+
+      const canHandover = (role === 'sales_rep' || role === 'sales_manager') && (t.status === '3. 対応中（未面談/面談/商談）' || t.status === '4. 引渡完了');
+      document.getElementById('box-act-handover').style.display = canHandover ? 'block' : 'none';
+
+      const canInvoice = (role === 'corp_sales') && (t.status === '4. 引渡完了' || t.status === '5. 請求依頼中');
+      document.getElementById('box-act-invoice').style.display = canInvoice ? 'flex' : 'none';
+
+      document.getElementById('windowCommentBox').style.display = (role === 'sales_window') ? 'block' : 'none';
+
+      // 更新履歴
+      const journalList = document.getElementById('journalList');
+      journalList.innerHTML = t.journals.map(j => `
+        <div class="bg-zinc-50/70 p-2.5 border border-zinc-200 rounded text-xs">
+          <div class="flex justify-between text-zinc-500 mb-1">
+            <span class="font-bold text-zinc-700">${j.user}</span>
+            <span class="font-mono">${j.date}</span>
+          </div>
+          <div>${j.text}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================================================
+    // 業務アクション専用ページ（P04-A〜D）へのページ遷移
+    // ==========================================================================
+    function openActionPage(screenCode) {
+      const t = tickets.find(item => item.id === currentTicketId);
+      if (!t) return;
+
+      document.getElementById('actionBackTicketId').textContent = t.id;
+      document.getElementById('actionTicketSummary').textContent = `顧客カルテ #${t.id} ｜ ${t.cf2}（現在: ${t.status}）`;
+
+      const titleEl = document.getElementById('actionPageTitle');
+      const screenTagEl = document.getElementById('actionPageScreenId');
+      const bodyEl = document.getElementById('actionPageBody');
+
+      if (screenCode === 'edit-phase1') {
+        screenTagEl.textContent = 'P04-Sub: 顧客情報カード編集';
+        titleEl.textContent = '顧客情報カードの修正';
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="block font-bold mb-1">CF02 顧客氏名</label><input id="act-cf2" type="text" value="${t.cf2}" class="w-full border border-zinc-300 px-3 py-2 rounded"></div>
+            <div><label class="block font-bold mb-1">CF04 連絡先電話番号</label><input id="act-cf4" type="text" value="${t.cf4}" class="w-full border border-zinc-300 px-3 py-2 rounded"></div>
+            <div class="md:col-span-2"><label class="block font-bold mb-1">CF03 郵便番号・住所</label><input id="act-cf3" type="text" value="${t.cf3}" class="w-full border border-zinc-300 px-3 py-2 rounded"></div>
+            <div class="md:col-span-2"><label class="block font-bold mb-1">CF07 備考（相談内容）</label><textarea id="act-cf7" rows="4" class="w-full border border-zinc-300 px-3 py-2 rounded">${t.cf7}</textarea></div>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-zinc-200">
+            <button onclick="navigateTo('detail', ${t.id})" class="px-4 py-2 border border-zinc-300 bg-white font-semibold rounded">キャンセル（P04へ戻る）</button>
+            <button onclick="savePhase1(${t.id})" class="btn-custom-action px-5 py-2">変更を保存して P04へ戻る</button>
+          </div>
+        `;
+      } else if (screenCode === 'P04-A') {
+        const isCorp = currentAccount.id === 'corp_sales';
+        const isManager = currentAccount.id === 'sales_manager';
+        screenTagEl.textContent = isCorp ? 'P04-A: カルテ設定・窓口/管理者アサイン画面' : 'P04-A: 現場営業担当者指名画面';
+        titleEl.textContent = isCorp ? '顧客コード付与 ＆ 営業窓口・営業管理者アサイン' : '現場「営業担当者（CF14）」の指名・アサイン';
+
+        bodyEl.innerHTML = `
+          <div class="bg-zinc-50 border border-zinc-200 p-3 rounded text-zinc-700">
+            ${isCorp
+              ? '法人営業担当者として、顧客管理コードの付与および担当部署の「営業窓口担当者」「営業管理者」を指名してください。保存するとステータスが<b>「2. カルテ割り当て済み」</b>へ進み、P04へ戻ります。'
+              : '営業管理者として、この案件を実際に担当する現場の<b>「営業担当者（CF14）」</b>を指名してください。保存すると現場担当者へ引き継がれ、P04へ戻ります。'}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold mb-1">CF10 顧客コード (半角英大文字・数字・ハイフン) <span class="text-rose-600">*</span></label>
+              <input id="act-cf10" type="text" value="${t.cf10 || 'KNT-2026-0850'}" ${!isCorp ? 'disabled class="w-full border border-zinc-200 bg-zinc-100 px-3 py-2 font-mono text-zinc-500 rounded"' : 'class="w-full border border-zinc-300 px-3 py-2 font-mono rounded"'}>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">CF11 法人営業担当者</label>
+              <input id="act-cf11" type="text" value="${t.cf11 || '法人営業 太郎'}" ${!isCorp ? 'disabled class="w-full border border-zinc-200 bg-zinc-100 px-3 py-2 text-zinc-500 rounded"' : 'class="w-full border border-zinc-300 px-3 py-2 rounded"'}>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">CF12 営業窓口担当者（法人営業が指名） <span class="text-rose-600">*</span></label>
+              <select id="act-cf12" ${!isCorp ? 'disabled class="w-full border border-zinc-200 bg-zinc-100 px-3 py-2 text-zinc-500 rounded"' : 'class="w-full border border-zinc-300 px-3 py-2 bg-white rounded"'}>
+                <option value="窓口 花子（住宅流通部）" ${t.cf12.includes('花子') ? 'selected' : ''}>窓口 花子（住宅流通部）</option>
+                <option value="窓口 鈴木（リフォーム部）" ${t.cf12.includes('鈴木') ? 'selected' : ''}>窓口 鈴木（リフォーム部）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">CF13 営業管理者（法人営業が指名） <span class="text-rose-600">*</span></label>
+              <select id="act-cf13" ${!isCorp ? 'disabled class="w-full border border-zinc-200 bg-zinc-100 px-3 py-2 text-zinc-500 rounded"' : 'class="w-full border border-zinc-300 px-3 py-2 bg-white rounded"'}>
+                <option value="阿倍野所長 健司" ${t.cf13.includes('阿倍野') ? 'selected' : ''}>阿倍野所長 健司（阿倍野営業所）</option>
+                <option value="リフォーム所長 高橋" ${t.cf13.includes('高橋') ? 'selected' : ''}>リフォーム所長 高橋</option>
+              </select>
+            </div>
+            <div class="md:col-span-2 ${isManager ? 'bg-amber-50/70 border border-amber-300 p-3.5 rounded' : 'bg-zinc-50 border border-zinc-200 p-3 rounded'}">
+              <label class="block font-bold mb-1 text-zinc-900">CF14 営業担当者（現場担当 - 営業管理者が指名） ${isManager ? '<span class="text-rose-600">*</span>' : ''}</label>
+              <select id="act-cf14" class="w-full border border-zinc-300 px-3 py-2 bg-white font-semibold rounded">
+                <option value="">（未指名 - 営業管理者にて指名）</option>
+                <option value="現場営業 次郎" ${t.cf14 === '現場営業 次郎' ? 'selected' : ''}>現場営業 次郎（阿倍野営業所）</option>
+                <option value="現場営業 三郎" ${t.cf14 === '現場営業 三郎' ? 'selected' : ''}>現場営業 三郎（阿倍野営業所）</option>
+              </select>
+              ${isCorp ? '<p class="text-[11px] text-zinc-500 mt-1">※通常は営業管理者（所長）ログイン後に現場担当者を選択します。</p>' : ''}
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-bold mb-1">CF09 備考（法人営業からの共有・指示事項）</label>
+              <textarea id="act-cf9" rows="3" placeholder="担当部への共有事項・外商連絡時の注意点など" class="w-full border border-zinc-300 px-3 py-2 rounded">${t.cf9}</textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-zinc-200">
+            <button onclick="navigateTo('detail', ${t.id})" class="px-4 py-2 border border-zinc-300 bg-white font-semibold rounded">キャンセル（P04へ戻る）</button>
+            <button onclick="savePhase2(${t.id})" class="btn-custom-action px-5 py-2">設定を保存して P04へ戻る</button>
+          </div>
+        `;
+      } else if (screenCode === 'P04-B') {
+        screenTagEl.textContent = 'P04-B: 進捗・ステイタス更新画面';
+        titleEl.textContent = '最新ステイタス・次回予定の更新';
+        bodyEl.innerHTML = `
+          <div class="bg-zinc-50 border border-zinc-200 p-3 rounded text-zinc-700">
+            顧客との面談・商談状況を更新してください。保存するとカルテのステータスが自動的に<b>「3. 対応中（未面談/面談/商談）」</b>へ更新され、P04へ戻ります。
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="block font-bold mb-1">CF15 最新ステイタス <span class="text-rose-600">*</span></label>
+              <select id="act-cf15" class="w-full border border-zinc-300 px-3 py-2 bg-white font-bold rounded">
+                <option value="未面談" ${t.cf15 === '未面談' ? 'selected' : ''}>未面談</option>
+                <option value="初回面談" ${t.cf15 === '初回面談' ? 'selected' : ''}>初回面談</option>
+                <option value="商談(継続)" ${t.cf15 === '商談(継続)' ? 'selected' : ''}>商談(継続)</option>
+                <option value="終了" ${t.cf15 === '終了' ? 'selected' : ''}>終了</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">CF16 自由記述 / 次回予定日 / 終了理由</label>
+              <textarea id="act-cf16" rows="4" placeholder="例：11/18 14:00 現地にて初回面談実施予定。外商担当へ初回連絡完了のTEL報告済み。" class="w-full border border-zinc-300 px-3 py-2 rounded">${t.cf16}</textarea>
+            </div>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-zinc-200">
+            <button onclick="navigateTo('detail', ${t.id})" class="px-4 py-2 border border-zinc-300 bg-white font-semibold rounded">キャンセル（P04へ戻る）</button>
+            <button onclick="savePhase3(${t.id})" class="btn-custom-action px-5 py-2">進捗を更新して P04へ戻る</button>
+          </div>
+        `;
+      } else if (screenCode === 'P04-C') {
+        screenTagEl.textContent = 'P04-C: 引渡完了報告画面';
+        titleEl.textContent = '引渡完了報告（エビデンス資料添付）';
+        bodyEl.innerHTML = `
+          <div class="bg-zinc-50 border border-zinc-200 p-3 rounded text-zinc-700">
+            引渡完了日と引渡確認書等のエビデンス資料を登録してください。報告完了後、ステータスが<b>「4. 引渡完了」</b>となり、法人営業担当者へ請求精算が引き継がれます。
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="block font-bold mb-1">引渡完了日 <span class="text-rose-600">*</span></label>
+              <input id="act-cf17-date" type="date" value="2026-11-16" class="w-full border border-zinc-300 px-3 py-2 rounded">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">引渡エビデンス資料添付（必須） <span class="text-rose-600">*</span></label>
+              <input id="act-cf17-file" type="text" value="引渡完了確認書_${t.cf2.replace(/\s+/g,'')}.pdf" class="w-full border border-zinc-300 px-3 py-2 bg-zinc-50 font-mono rounded">
+            </div>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-zinc-200">
+            <button onclick="navigateTo('detail', ${t.id})" class="px-4 py-2 border border-zinc-300 bg-white font-semibold rounded">キャンセル（P04へ戻る）</button>
+            <button onclick="saveHandover(${t.id})" class="btn-custom-action px-5 py-2">引渡完了を報告して P04へ戻る</button>
+          </div>
+        `;
+      } else if (screenCode === 'P04-D') {
+        screenTagEl.textContent = 'P04-D: 請求精算処理画面';
+        titleEl.textContent = '押印済請求書依頼書の送付登録';
+        bodyEl.innerHTML = `
+          <div class="bg-zinc-50 border border-zinc-200 p-3 rounded text-zinc-700">
+            百貨店・不動産間の紹介手数料精算のため、押印済請求書依頼書を添付して送付記録を登録してください。ステータスが<b>「5. 請求依頼中」</b>へ進み、P04へ戻ります。
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="block font-bold mb-1">請求書依頼書送付日 <span class="text-rose-600">*</span></label>
+              <input id="act-cf18-date" type="date" value="2026-11-16" class="w-full border border-zinc-300 px-3 py-2 rounded">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">押印済請求書依頼書添付（必須） <span class="text-rose-600">*</span></label>
+              <input id="act-cf18-file" type="text" value="押印済_請求書依頼書_${t.cf10 || 'KNT'}.pdf" class="w-full border border-zinc-300 px-3 py-2 bg-zinc-50 font-mono rounded">
+            </div>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-zinc-200">
+            <button onclick="navigateTo('detail', ${t.id})" class="px-4 py-2 border border-zinc-300 bg-white font-semibold rounded">キャンセル（P04へ戻る）</button>
+            <button onclick="saveSendInvoice(${t.id})" class="btn-custom-action px-5 py-2">送付完了として登録し P04へ戻る</button>
+          </div>
+        `;
+      }
+
+      navigateTo('action', t.id, screenCode);
+    }
+
+    // ==========================================================================
+    // 各業務フォーム保存・更新処理（完了後にP04へ遷移し次担当へバトン誘導）
+    // ==========================================================================
+    function addJournal(t, text) {
+      t.updated = '2026-11-16';
+      t.journals.push({
+        date: '2026-11-16 15:30',
+        user: `${currentAccount.userName}（${currentAccount.roleName}）`,
+        text
+      });
+    }
+
+    function savePhase1(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      t.cf2 = document.getElementById('act-cf2').value.trim();
+      t.cf4 = document.getElementById('act-cf4').value.trim();
+      t.cf3 = document.getElementById('act-cf3').value.trim();
+      t.cf7 = document.getElementById('act-cf7').value.trim();
+      addJournal(t, '【フェーズ①】顧客情報カードの内容を修正しました。');
+      showToast('顧客情報カードを保存しました。');
+      navigateTo('detail', id);
+    }
+
+    function savePhase2(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const isCorp = currentAccount.id === 'corp_sales';
+      const isManager = currentAccount.id === 'sales_manager';
+
+      if (isCorp) {
+        t.cf10 = document.getElementById('act-cf10').value.trim();
+        t.cf11 = document.getElementById('act-cf11').value.trim();
+        t.cf12 = document.getElementById('act-cf12').value;
+        t.cf13 = document.getElementById('act-cf13').value;
+        t.cf14 = document.getElementById('act-cf14').value;
+        t.cf9 = document.getElementById('act-cf9').value.trim();
+        if (t.status === '1. 新規紹介（カード作成）') {
+          t.status = '2. カルテ割り当て済み';
+        }
+        addJournal(t, `顧客コード「${t.cf10}」を付与し、窓口（${t.cf12}）・管理者（${t.cf13}）をアサインしました。`);
+        lastCompletedHandover = {
+          message: `カルテ割り当て（顧客コード付与・窓口/管理者アサイン）が完了しました。次の担当「営業管理者（${t.cf13}）」へ引き継ぎます。`,
+          nextAccountId: 'sales_manager',
+          nextLabel: '阿倍野所長 健司（営業管理者）としてログインして P02 を見る &raquo;'
+        };
+        showToast('カルテ設定・担当者アサインを保存しました。');
+      } else if (isManager) {
+        t.cf14 = document.getElementById('act-cf14').value;
+        t.cf9 = document.getElementById('act-cf9').value.trim();
+        if (!t.cf14) {
+          showToast('CF14 営業担当者（現場）を選択してください。');
+          return;
+        }
+        addJournal(t, `現場の営業担当者として「${t.cf14}」を指名・アサインしました。`);
+        lastCompletedHandover = {
+          message: `現場担当者の指名（${t.cf14}）が完了しました。次の担当「営業担当者（${t.cf14}）」へ引き継ぎます。`,
+          nextAccountId: 'sales_rep',
+          nextLabel: '現場営業 次郎（営業担当者）としてログインして P02 を見る &raquo;'
+        };
+        showToast(`営業担当者「${t.cf14}」を指名しました。`);
+      }
+      navigateTo('detail', id);
+    }
+
+    function savePhase3(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      t.cf15 = document.getElementById('act-cf15').value;
+      t.cf16 = document.getElementById('act-cf16').value.trim();
+      if (t.status === '2. カルテ割り当て済み') {
+        t.status = '3. 対応中（未面談/面談/商談）';
+      }
+      addJournal(t, `最新ステイタスを「${t.cf15}」に更新しました。`);
+      lastCompletedHandover = null;
+      showToast('ステイタス・次回予定を更新しました（ステータス: 3. 対応中）。');
+      navigateTo('detail', id);
+    }
+
+    function saveHandover(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const dateVal = document.getElementById('act-cf17-date').value;
+      const fileVal = document.getElementById('act-cf17-file').value.trim();
+      t.cf15 = '終了';
+      t.cf17 = `${dateVal}（引渡完了済）`;
+      t.cf17File = fileVal;
+      t.status = '4. 引渡完了';
+      addJournal(t, `引渡完了報告を実施しました。（添付: ${fileVal}）`);
+      lastCompletedHandover = {
+        message: '引渡完了報告（エビデンス添付）が完了しました。請求精算処理のため「法人営業担当者（法人営業 太郎）」へ引き継ぎます。',
+        nextAccountId: 'corp_sales',
+        nextLabel: '法人営業 太郎（法人営業担当者）としてログインして P02 を見る &raquo;'
+      };
+      showToast('引渡完了報告を登録しました（ステータス: 4. 引渡完了）。');
+      navigateTo('detail', id);
+    }
+
+    function createInvoiceRequest() {
+      const t = tickets.find(item => item.id === currentTicketId);
+      if (!t) return;
+      addJournal(t, '請求書依頼書（ドラフト）を作成しました。');
+      showToast(`カルテ #${t.id} の請求書依頼書を作成しました。続けて「P04-D: 請求書依頼書を送付する」を実行してください。`);
+      renderTicketDetail(t.id);
+    }
+
+    function saveSendInvoice(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const dateVal = document.getElementById('act-cf18-date').value;
+      const fileVal = document.getElementById('act-cf18-file').value.trim();
+      t.cf18 = `${dateVal}（送付完了済）`;
+      t.cf18File = fileVal;
+      t.status = '5. 請求依頼中';
+      addJournal(t, `押印済請求書依頼書を送付登録しました。（添付: ${fileVal}）`);
+      lastCompletedHandover = null;
+      showToast('請求書依頼書の送付を登録しました（ステータス: 5. 請求依頼中）。右上のボタンから完了クローズできます。');
+      navigateTo('detail', id);
+    }
+
+    function closeTicketAsBilled() {
+      const t = tickets.find(item => item.id === currentTicketId);
+      if (!t) return;
+      t.status = '6. 完了（請求済み）';
+      addJournal(t, '請求精算完了を確認し、カルテをクローズしました。');
+      lastCompletedHandover = {
+        message: '全工程が完了し、ステータス「6. 完了（請求済み）」としてクローズされました。最初の「紹介者（外商 一郎）」の画面で完了状態を確認できます。',
+        nextAccountId: 'referrer',
+        nextLabel: '外商 一郎（紹介者）としてログインして最終確認する &raquo;'
+      };
+      showToast('カルテを「6. 完了（請求済み）」としてクローズしました。');
+      renderTicketDetail(t.id);
+    }
+
+    function submitWindowComment() {
+      const t = tickets.find(item => item.id === currentTicketId);
+      const input = document.getElementById('windowCommentInput');
+      const text = input.value.trim();
+      if (!t || !text) return;
+      addJournal(t, `【窓口確認コメント】${text}`);
+      input.value = '';
+      showToast('確認コメントを追記しました。');
+      renderTicketDetail(t.id);
+    }
+
+    function simulateStagnation() {
+      const t = tickets.find(item => item.id === currentTicketId);
+      if (!t) return;
+      t.updated = '2026-11-08';
+      showToast('最終更新日を8日前（2026-11-08）に変更し、滞留アラームを発生させました。');
+      renderTicketDetail(t.id);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'bg-zinc-900 text-white text-xs px-4 py-3 rounded shadow-lg border border-zinc-700 transition-opacity duration-300';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>

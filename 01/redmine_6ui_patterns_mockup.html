@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>外商顧客紹介管理システム | Redmine View Customize UI比較モックアップ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* iOS Safari auto-zoom prevention on SP (< 640px) */
+    @media (max-width: 639px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .btn-touch {
+      min-height: 44px;
+    }
+    /* Paper form table borders */
+    .card-form-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .card-form-table th,
+    .card-form-table td {
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    .card-form-table th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      text-align: left;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+
+  <!-- =====================================================================
+       GLOBAL HEADER BAR
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Title & Pattern Switcher (Only 2 active patterns; 3-6 masked) -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <div id="roleAccentDot" class="w-3 h-3 rounded-full bg-rose-900 shrink-0"></div>
+          <div>
+            <div class="text-[11px] font-semibold text-slate-500 leading-none">Redmine View Customize</div>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">外商顧客紹介管理システム</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs">
+          <button id="btnPattern2" onclick="switchPattern(2)" class="px-3 py-1.5 rounded-md font-semibold transition-all">
+            1. 高密度テーブル＆2ペイン型
+          </button>
+          <button id="btnPattern1" onclick="switchPattern(1)" class="px-3 py-1.5 rounded-md font-semibold transition-all">
+            2. カンバン＆カード型
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Role Switcher & New Ticket CTA -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5">
+          <label for="globalRoleSelect" class="text-xs font-semibold text-slate-500 hidden md:inline">ログインロール:</label>
+          <select id="globalRoleSelect" onchange="onRoleChange()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="referrer" selected>外商 一郎（紹介者）</option>
+            <option value="corp_sales">法人営業 太郎（法人営業担当者）</option>
+            <option value="sales_window">窓口 花子（営業窓口担当者）</option>
+            <option value="sales_manager">阿倍野所長 健司（営業管理者）</option>
+            <option value="sales_rep">現場営業 次郎（営業担当者）</option>
+          </select>
+        </div>
+
+        <button id="btnNewTicket" onclick="openNewTicketModal()" class="px-3.5 py-2 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
+          <span>＋ 新規紹介起票</span>
+        </button>
+
+        <button onclick="resetAllDemoData()" title="サンプルデータを初期状態に戻す" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600 transition-colors">
+          初期化
+        </button>
+      </div>
+    </div>
+
+    <!-- Role Permission Status Strip -->
+    <div id="roleBannerStrip" class="bg-slate-900 text-slate-100 text-[11px] sm:text-xs px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="roleBannerText" class="flex items-center gap-2"></div>
+      <div class="text-slate-400 hidden sm:block">※ 全パターン間でメモリ上の案件配列がリアルタイム同期されます</div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT CONTAINER
+       ===================================================================== -->
+  <main id="appContainer" class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5">
+    <!-- Rendered dynamically -->
+  </main>
+
+  <!-- =====================================================================
+       PATTERN 1: RIGHT SLIDE-OVER KANBAN DRAWER (#kanbanDrawerOverlay)
+       ===================================================================== -->
+  <div id="kanbanDrawerOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex justify-end" onclick="if(event.target===this) closeKanbanDrawer()">
+    <div id="kanbanDrawerPanel" class="w-full max-w-xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col overflow-hidden">
+      <!-- Filled dynamically by openKanbanDrawer -->
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       STEP EDIT POPUP MODAL (#stepEditModal) - 編集画面ポップアップ
+       ===================================================================== -->
+  <div id="stepEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] overflow-y-auto p-3 sm:p-6 flex items-center justify-center" onclick="if(event.target===this) closeStepEditModal()">
+    <div id="stepEditModalContent" class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Filled dynamically by advanceTicketOneStepApp -->
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       NEW TICKET MODAL (#newTicketModal) - 近鉄百貨店「顧客情報カード」帳票
+       ===================================================================== -->
+  <div id="newTicketModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] overflow-y-auto p-2 sm:p-6 flex items-start justify-center" onclick="if(event.target===this) closeNewTicketModal()">
+    <div class="bg-white w-full max-w-4xl rounded-xl shadow-2xl border border-slate-300 my-4 overflow-hidden">
+      <!-- Modal Top Bar -->
+      <div class="px-4 sm:px-6 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">新規紹介起票フォーム（帳票準拠レイアウト）</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="fillNewTicketSample()" class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700">サンプル入力</button>
+          <button type="button" onclick="closeNewTicketModal()" class="px-2.5 py-1 rounded hover:bg-slate-200 text-slate-600 text-sm font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Paper Form Content -->
+      <form id="newTicketForm" onsubmit="submitNewTicket(event)" class="p-4 sm:p-8 space-y-5 text-xs sm:text-sm text-slate-800">
+        <!-- 帳票ヘッダー -->
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b-2 border-slate-800 pb-4">
+          <div class="font-bold text-sm sm:text-base text-slate-900 pt-1">
+            近鉄不動産株式会社 御中
+          </div>
+          <div class="sm:text-right space-y-1">
+            <div class="text-[11px] sm:text-xs font-semibold text-slate-700">
+              株式会社 近鉄百貨店 外商統括本部外商営業企画本部販売推進部
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-slate-800 font-bold text-xs tracking-wide bg-slate-50">
+              <span>K'ntetsu</span>
+              <span>近鉄百貨店</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center space-y-2">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-[0.25em] text-slate-900 underline underline-offset-8 decoration-slate-400">
+            顧客情報カード
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed max-w-2xl mx-auto pt-1">
+            貴社商品のご紹介にあたり、下記の通りお客様情報をご連絡申し上げます。ご多忙の折恐縮ですが、ご対応の程よろしくお願い申し上げます。
+          </p>
+          <div class="text-sm font-bold tracking-widest pt-1">記</div>
+        </div>
+
+        <!-- 【担当外商係員】表 -->
+        <div>
+          <div class="text-xs font-bold text-slate-900 mb-1.5">【担当外商係員】</div>
+          <table class="card-form-table text-xs sm:text-sm">
+            <tbody>
+              <tr>
+                <th class="w-24 sm:w-32">外商部</th>
+                <td><input id="ntDept" type="text" required value="上本町店 外商推進部" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" /></td>
+                <th class="w-24 sm:w-32">外商課</th>
+                <td><input id="ntSection" type="text" required value="外商第1課" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" /></td>
+              </tr>
+              <tr>
+                <th>係員コード</th>
+                <td><input id="ntStaffCode" type="text" required value="G-01024" class="w-full px-2 py-1.5 border border-slate-300 rounded font-mono focus:outline-none focus:ring-1 focus:ring-slate-900" /></td>
+                <th>係員名</th>
+                <td><input id="ntStaffName" type="text" required value="外商 一郎" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" /></td>
+              </tr>
+              <tr>
+                <th>連絡先（携帯）</th>
+                <td colspan="3"><input id="ntStaffPhone" type="tel" required value="080-9988-7766" class="w-full sm:w-1/2 px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 【ご紹介顧客情報】表 -->
+        <div>
+          <div class="text-xs font-bold text-slate-900 mb-1.5">【ご紹介顧客情報】</div>
+          <table class="card-form-table text-xs sm:text-sm">
+            <tbody>
+              <tr>
+                <th class="w-28 sm:w-40">氏名 <span class="text-rose-600">*</span></th>
+                <td colspan="3">
+                  <div class="flex items-center gap-2">
+                    <input id="ntCustName" type="text" required placeholder="例：田中 太郎" class="flex-1 px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" />
+                    <span class="font-bold text-slate-800 shrink-0">様</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>住所 <span class="text-rose-600">*</span></th>
+                <td colspan="3" class="space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold">〒</span>
+                    <input id="ntZip" type="text" required pattern="[0-9]{7}" maxlength="7" placeholder="5430001（ハイフン無し7桁）" class="w-48 px-2 py-1.5 border border-slate-300 rounded font-mono focus:outline-none focus:ring-1 focus:ring-slate-900" />
+                    <input id="ntPref" type="text" required placeholder="都道府県（例：大阪府）" class="w-36 px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" />
+                    <input id="ntCity" type="text" required placeholder="市区町村（例：大阪市天王寺区）" class="flex-1 min-w-[160px] px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" />
+                  </div>
+                  <input id="ntAddr" type="text" required placeholder="番地・建物名・部屋番号（例：上本町6-1-55）" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" />
+                </td>
+              </tr>
+              <tr>
+                <th>連絡先電話番号 <span class="text-rose-600">*</span></th>
+                <td><input id="ntCustPhone" type="tel" required placeholder="090-1234-5678" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" /></td>
+                <th class="w-28 sm:w-36">メールアドレス <span class="text-[10px] font-normal text-slate-500">※任意</span></th>
+                <td><input id="ntCustEmail" type="email" placeholder="example@domain.jp" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900" /></td>
+              </tr>
+              <tr>
+                <th>口座ランク <span class="text-rose-600">*</span></th>
+                <td>
+                  <select id="ntRank" class="w-full px-2 py-1.5 border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-slate-900">
+                    <option value="プラチナ">プラチナ</option>
+                    <option value="VIP">VIP</option>
+                    <option value="ゴールド">ゴールド</option>
+                    <option value="一般">一般</option>
+                  </select>
+                </td>
+                <th>初回連絡先 <span class="text-rose-600">*</span></th>
+                <td>
+                  <div class="flex flex-wrap items-center gap-4">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="ntFirstContact" value="外商係員" checked class="text-slate-900" />
+                      <span>外商係員</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="ntFirstContact" value="お客さま" class="text-slate-900" />
+                      <span>お客さま</span>
+                    </label>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th>個人情報開示の同意 <span class="text-rose-600">*</span></th>
+                <td colspan="3">
+                  <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+                    <input id="ntConsent" type="checkbox" required class="w-4 h-4 rounded border-slate-400 text-slate-900" />
+                    <span>お客様ご本人より、近鉄不動産株式会社への個人情報開示・紹介連絡についての同意を取得済みです。</span>
+                  </label>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 希望属性・担当部(tag) -->
+        <div>
+          <div class="text-xs font-bold text-slate-900 mb-1.5">【ご希望属性・担当部（任意：②カルテ作成時に法人営業が確定）】</div>
+          <div class="flex flex-wrap gap-4 p-3 border border-slate-800 bg-slate-50">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" name="ntTags" value="仲介" class="w-4 h-4 rounded border-slate-400" />
+              <span>仲介</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" name="ntTags" value="リフォーム" class="w-4 h-4 rounded border-slate-400" />
+              <span>リフォーム</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" name="ntTags" value="マンション" class="w-4 h-4 rounded border-slate-400" />
+              <span>戸建て・マンション</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 【備考】表 -->
+        <div>
+          <div class="text-xs font-bold text-slate-900 mb-1.5">【備考】</div>
+          <table class="card-form-table text-xs sm:text-sm">
+            <tbody>
+              <tr>
+                <th class="w-32 sm:w-44 align-top">ご希望・ご相談内容など <span class="text-rose-600">*</span></th>
+                <td>
+                  <textarea id="ntNote" rows="3" required placeholder="ご検討中のエリア、物件種別、ご予算、ご連絡希望時間帯などをご記入ください。" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-slate-900"></textarea>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 帳票下部注記2行＆帳票番号 -->
+        <div class="pt-2 border-t border-slate-300 text-[11px] text-slate-600 space-y-1">
+          <p>※ 本カード受領後、法人営業部にて顧客コードを発番の上、各担当窓口・営業所へカルテを割り当てます。</p>
+          <p>※ 初回お客様ご連絡後および成約・引渡時には、必ず担当外商係員へご一報をお願いいたします。</p>
+          <div class="text-right font-mono text-slate-500 pt-1">帳票番号: 2026/07/08</div>
+        </div>
+
+        <!-- Submit Footer -->
+        <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-end gap-2">
+          <button type="button" onclick="closeNewTicketModal()" class="btn-touch px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">キャンセル</button>
+          <button type="submit" class="btn-touch px-6 py-2 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-xs sm:text-sm font-semibold">この内容で顧客情報カードを起票する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER
+       ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & ROLE DEFINITIONS
+    // =========================================================================
+    const ROLES = {
+      referrer: {
+        id: 'referrer',
+        name: '外商 一郎',
+        label: '紹介者（外商員）',
+        dept: '上本町店 外商推進部',
+        accent: '#881337',
+        summary: '閲覧：自件のみ（author === 外商 一郎）｜ 操作：顧客情報カード起票のみ可（編集・進行ロック）'
+      },
+      corp_sales: {
+        id: 'corp_sales',
+        name: '法人営業 太郎',
+        label: '法人営業担当者',
+        dept: '法人営業部',
+        accent: '#1e3a8a',
+        summary: '閲覧：全件参照 ｜ 操作：起票代行・担当部/CF09〜CF12設定・F-09請求書依頼書作成＆送付'
+      },
+      sales_window: {
+        id: 'sales_window',
+        name: '窓口 花子',
+        label: '営業窓口担当者',
+        dept: 'マンション営業窓口',
+        accent: '#0f766e',
+        summary: '閲覧：担当部案件全件（dept === マンション）｜ 操作：CF13（営業管理者）のアサインのみ可'
+      },
+      sales_manager: {
+        id: 'sales_manager',
+        name: '阿倍野所長 健司',
+        label: '営業管理者（所長）',
+        dept: '阿倍野営業所',
+        accent: '#581c87',
+        summary: '閲覧：CF13担当案件のみ ｜ 操作：CF14（現場営業担当者）アサイン・CF15/CF16進捗更新'
+      },
+      sales_rep: {
+        id: 'sales_rep',
+        name: '現場営業 次郎',
+        label: '営業担当者（現場）',
+        dept: '阿倍野営業所',
+        accent: '#b45309',
+        summary: '閲覧：CF14担当案件のみ ｜ 操作：CF15/CF16商談更新・F-08引渡報告＆エビデンス添付'
+      }
+    };
+
+    const CURRENT_WINDOW_DEPT = 'マンション'; // 窓口 花子の担当部門
+    const DEPT_OPTIONS = ['マンション', '仲介', 'リフォーム', '戸建て/マンション'];
+
+    const KANBAN_STATUSES = [
+      '1. 新規紹介',
+      '2. カルテ割当済',
+      '3. 対応中（商談）',
+      '4. 引渡完了',
+      '5. 請求依頼中',
+      '6. 完了（請求済）'
+    ];
+
+    const CF15_OPTIONS = ['未面談', '初回面談', '商談(継続)', '終了'];
+    const FIELD_REPS = ['現場営業 次郎', '現場営業 三郎', '現場営業 美咲'];
+    const WINDOW_REPS = ['窓口 花子', '窓口 健太'];
+    const MANAGER_REPS = ['阿倍野所長 健司', '上本町所長 誠'];
+
+    // =========================================================================
+    // 2. DATE & FORMATTING HELPERS
+    // =========================================================================
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function daysAgo(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return formatDate(d);
+    }
+
+    function todayDate() {
+      return formatDate(new Date());
+    }
+
+    function calcDiffDays(dateStr) {
+      if (!dateStr) return 0;
+      const target = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.max(0, Math.floor((todayZero - target) / (1000 * 60 * 60 * 24)));
+    }
+
+    function isStagnant(ticket) {
+      if (!ticket || ticket.status === '6. 完了（請求済）') return false;
+      return calcDiffDays(ticket.updated) >= 7;
+    }
+
+    function formatYen(amount) {
+      const num = Number(amount) || 0;
+      return '¥' + num.toLocaleString('ja-JP');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 3. SAMPLE DATA & GLOBAL STATE
+    // =========================================================================
+    function createInitialTickets() {
+      return [
+        {
+          id: 1025,
+          status: '1. 新規紹介',
+          created: daysAgo(1),
+          updated: daysAgo(1),
+          author: '外商 一郎',
+          dept: 'マンション',
+          cf1: '外商 一郎（上本町店 外商推進部）',
+          cf1Phone: '080-9988-7766',
+          cf2: '高橋 誠 様',
+          cf3: '〒5430001 大阪府大阪市天王寺区上本町6-1-55',
+          cf4: '090-1234-5678',
+          cf5: 'm.takahashi@example.jp',
+          cf6: 'プラチナ',
+          cf7: 'ご所有マンションの売却査定および住み替え先（阿倍野エリア新築マンション）のご相談。',
+          cf8: ['マンション'],
+          cf9: '',
+          cf10: 'KNT-2026-01025',
+          cf11: '',
+          cf12: '',
+          cf13: '',
+          cf14: '',
+          cf15: '未面談',
+          cf16: '初回連絡先：外商係員経由を希望',
+          cf17: '',
+          cf18: '',
+          estimatedAmount: 85000000,
+          journals: [
+            { date: daysAgo(1), user: 'システム / 外商 一郎', text: '新規顧客紹介カードを起票し、顧客コード（KNT-2026-01025）を自動採番しました。法人営業部にて担当部確定・窓口割当をお願いします。' }
+          ]
+        },
+        {
+          id: 1024,
+          status: '2. カルテ割当済',
+          created: daysAgo(3),
+          updated: daysAgo(2),
+          author: '外商 一郎',
+          dept: 'マンション',
+          cf1: '外商 一郎（上本町店 外商推進部）',
+          cf1Phone: '080-9988-7766',
+          cf2: '西村 裕子 様',
+          cf3: '〒5450052 大阪府大阪市阿倍野区阿倍野筋1-1-43',
+          cf4: '090-2345-6789',
+          cf5: 'y.nishimura@example.jp',
+          cf6: 'VIP',
+          cf7: '新築分譲マンション最上階住戸の住み替えご相談。予算9,000万円前後。',
+          cf8: ['マンション'],
+          cf9: '上本町店VIP顧客です。初回ご連絡後に担当外商員へTEL連絡をお願いします。',
+          cf10: 'KNT-2026-0842',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 花子',
+          cf13: '',
+          cf14: '',
+          cf15: '未面談',
+          cf16: '営業窓口（窓口 花子）へ割当済み。営業管理者（CF13）の指定待ち。',
+          cf17: '',
+          cf18: '',
+          estimatedAmount: 90000000,
+          journals: [
+            { date: daysAgo(3), user: '外商 一郎', text: '新規顧客紹介カードを起票しました。' },
+            { date: daysAgo(2), user: '法人営業 太郎', text: '担当部「マンション」・営業窓口「窓口 花子」を設定しました。営業管理者(CF13)のアサインをお願いします。' }
+          ]
+        },
+        {
+          id: 1023,
+          status: '3. 対応中（商談）',
+          created: daysAgo(14),
+          updated: daysAgo(9), // Stagnant >= 7 days
+          author: '外商 一郎',
+          dept: '仲介',
+          cf1: '外商 一郎（上本町店 外商推進部）',
+          cf1Phone: '080-9988-7766',
+          cf2: '山本 健太郎 様',
+          cf3: '〒5460031 大阪府大阪市東住吉区田辺2-8-10',
+          cf4: '090-3456-7890',
+          cf5: 'k.yamamoto@example.jp',
+          cf6: 'ゴールド',
+          cf7: '相続予定の収益用一棟マンションおよび戸建ての売却・活用相談。',
+          cf8: ['仲介'],
+          cf9: '税理士同席の初回面談調整済み。',
+          cf10: 'KNT-2026-0791',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 健太',
+          cf13: '阿倍野所長 健司',
+          cf14: '現場営業 次郎',
+          cf15: '初回面談',
+          cf16: '査定書提出準備中（次回面談日調整中）。',
+          cf17: '',
+          cf18: '',
+          estimatedAmount: 120000000,
+          journals: [
+            { date: daysAgo(14), user: '外商 一郎', text: '新規顧客紹介カードを起票しました。' },
+            { date: daysAgo(12), user: '阿倍野所長 健司', text: '現場営業 次郎を担当に指名しました。' },
+            { date: daysAgo(9), user: '現場営業 次郎', text: '初回面談を実施しました。物件査定を進めています。' }
+          ]
+        },
+        {
+          id: 1022,
+          status: '4. 引渡完了',
+          created: daysAgo(45),
+          updated: daysAgo(2),
+          author: '外商 次郎',
+          dept: 'マンション',
+          cf1: '外商 次郎（あべのハルカス店）',
+          cf1Phone: '080-1122-3344',
+          cf2: '佐々木 麗子 様',
+          cf3: '〒5450021 大阪府大阪市阿倍野区阪南町3-14-5',
+          cf4: '090-4567-8901',
+          cf5: 'r.sasaki@example.jp',
+          cf6: 'プラチナ',
+          cf7: '新築分譲マンション最上階住戸の購入希望。',
+          cf8: ['マンション'],
+          cf9: '法人営業部にて優先案内枠を確保済み。',
+          cf10: 'KNT-2026-0615',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 花子',
+          cf13: '阿倍野所長 健司',
+          cf14: '現場営業 次郎',
+          cf15: '終了',
+          cf16: '売買契約締結および残金決済・鍵引渡完了。',
+          cf17: '引渡完了確認書_佐々木様.pdf',
+          cf18: '',
+          estimatedAmount: 98000000,
+          journals: [
+            { date: daysAgo(45), user: '外商 次郎', text: '新規顧客紹介カードを起票しました。' },
+            { date: daysAgo(2), user: '現場営業 次郎', text: 'お引渡しを完了し、引渡エビデンス（引渡完了確認書_佐々木様.pdf）を添付しました。請求精算処理をお願いします。' }
+          ]
+        },
+        {
+          id: 1021,
+          status: '5. 請求依頼中',
+          created: daysAgo(52),
+          updated: daysAgo(3),
+          author: '外商 一郎',
+          dept: 'リフォーム',
+          cf1: '外商 一郎（上本町店 外商推進部）',
+          cf1Phone: '080-9988-7766',
+          cf2: '松田 隆司 様',
+          cf3: '〒5430055 大阪府大阪市天王寺区悲田院町10-39',
+          cf4: '090-6655-4433',
+          cf5: 't.matsuda@example.jp',
+          cf6: 'VIP',
+          cf7: '区分マンション全面リフォーム工事の精算手続き中。',
+          cf8: ['リフォーム'],
+          cf9: '成約後、紹介手数料規定に基づき精算。',
+          cf10: 'KNT-2026-0540',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 健太',
+          cf13: '上本町所長 誠',
+          cf14: '現場営業 三郎',
+          cf15: '終了',
+          cf16: '請求書依頼書を送付済み。入金確認待ち。',
+          cf17: '工事完了確認書_松田様.pdf',
+          cf18: '請求書依頼書_押印済_松田様.pdf',
+          estimatedAmount: 62000000,
+          journals: [
+            { date: daysAgo(3), user: '法人営業 太郎', text: '請求書依頼書（請求書依頼書_押印済_松田様.pdf）を送付し「5. 請求依頼中」へ更新しました。' }
+          ]
+        },
+        {
+          id: 1020,
+          status: '6. 完了（請求済）',
+          created: daysAgo(65),
+          updated: daysAgo(12),
+          author: '外商 一郎',
+          dept: '仲介',
+          cf1: '外商 一郎（上本町店 外商推進部）',
+          cf1Phone: '080-9988-7766',
+          cf2: '藤本 雅也 様',
+          cf3: '〒5430055 大阪府大阪市天王寺区悲田院町8-12',
+          cf4: '090-5678-9012',
+          cf5: 'm.fujimoto@example.jp',
+          cf6: 'VIP',
+          cf7: '投資用区分マンションの仲介売却。全工程完了。',
+          cf8: ['仲介'],
+          cf9: '成約後、紹介手数料規定に基づき精算完了。',
+          cf10: 'KNT-2026-0501',
+          cf11: '法人営業 太郎',
+          cf12: '窓口 健太',
+          cf13: '阿倍野所長 健司',
+          cf14: '現場営業 次郎',
+          cf15: '終了',
+          cf16: '決済・引渡・請求精算すべて完了。',
+          cf17: '引渡完了証明書_藤本様.pdf',
+          cf18: '紹介手数料請求依頼書_押印済_藤本様.pdf',
+          estimatedAmount: 54000000,
+          journals: [
+            { date: daysAgo(12), user: '法人営業 太郎', text: '請求精算を完了し、本案件をクローズしました。' }
+          ]
+        }
+      ];
+    }
+
+    let tickets = createInitialTickets();
+    let currentPattern = 2; // Initial: 1. 高密度テーブル＆2ペイン型
+    let p2DesignPlan = 1;   // Initial: 案① アプリタイル＆ワンタップ型
+    let p2FilterMode = 'ALL'; // ALL, ACTION, STAGNANT, or status group
+    let selectedTicketId = null;
+    let kanbanSearch = '';
+    let kanbanTagFilter = 'ALL';
+    let drawerTicketId = null;
+
+    // =========================================================================
+    // 4. PERMISSION & VISIBILITY FUNCTIONS (v3.3.0 B案準拠)
+    // =========================================================================
+    function getCurrentRole() {
+      const sel = document.getElementById('globalRoleSelect');
+      return sel ? sel.value : 'referrer';
+    }
+
+    function getVisibleTickets() {
+      const role = getCurrentRole();
+      if (role === 'referrer')      return tickets.filter(t => t.author === '外商 一郎');
+      if (role === 'sales_window')  return tickets.filter(t => t.dept === CURRENT_WINDOW_DEPT);
+      if (role === 'sales_manager') return tickets.filter(t => t.cf13 && t.cf13.includes('阿倍野所長'));
+      if (role === 'sales_rep')     return tickets.filter(t => t.cf14 === '現場営業 次郎');
+      return tickets; // corp_sales は全件参照
+    }
+
+    function canCreateTicket()      { return ['referrer', 'corp_sales'].includes(getCurrentRole()); }
+    function canEditCorpFields()    { return getCurrentRole() === 'corp_sales'; }
+    function canAssignWindow()      { return getCurrentRole() === 'corp_sales'; }     // CF12
+    function canAssignManager()     { return getCurrentRole() === 'sales_window'; }   // CF13 (B案)
+    function canAssignFieldRep()    { return getCurrentRole() === 'sales_manager'; }  // CF14
+    function canEditSalesProgress() { return ['sales_manager', 'sales_rep'].includes(getCurrentRole()); }
+    function canSubmitHandover()    { return getCurrentRole() === 'sales_rep'; }      // F-08
+    function canHandleBilling()     { return getCurrentRole() === 'corp_sales'; }     // F-09
+    function canApproveInvoice()    { return canHandleBilling(); }
+
+    function canPostComment() {
+      return ['corp_sales', 'sales_window', 'sales_manager', 'sales_rep'].includes(getCurrentRole());
+    }
+
+    function getNextAllowedStatus(currentStatus) {
+      const role = getCurrentRole();
+      if (role === 'corp_sales') {
+        if (currentStatus === '1. 新規紹介') return '2. カルテ割当済';
+        if (currentStatus === '4. 引渡完了') return '5. 請求依頼中';
+        if (currentStatus === '5. 請求依頼中') return '6. 完了（請求済）';
+      }
+      if (role === 'sales_manager') {
+        if (currentStatus === '2. カルテ割当済') return '3. 対応中（商談）';
+      }
+      if (role === 'sales_rep') {
+        if (currentStatus === '2. カルテ割当済') return '3. 対応中（商談）';
+        if (currentStatus === '3. 対応中（商談）') return '4. 引渡完了';
+      }
+      return null;
+    }
+
+    function canTransitionStatus(fromStatus, toStatus) {
+      if (fromStatus === toStatus) return false;
+      const role = getCurrentRole();
+      if (role === 'referrer') return false;
+      if (role === 'corp_sales') {
+        return (fromStatus === '1. 新規紹介' && toStatus === '2. カルテ割当済') ||
+               (fromStatus === '4. 引渡完了' && toStatus === '5. 請求依頼中') ||
+               (fromStatus === '5. 請求依頼中' && toStatus === '6. 完了（請求済）');
+      }
+      if (role === 'sales_window') {
+        return false; // 窓口はCF13アサインのみ（ステータス進行は管理者/担当/法人営業）
+      }
+      if (role === 'sales_manager') {
+        return fromStatus === '2. カルテ割当済' && toStatus === '3. 対応中（商談）';
+      }
+      if (role === 'sales_rep') {
+        return (fromStatus === '2. カルテ割当済' && toStatus === '3. 対応中（商談）') ||
+               (fromStatus === '3. 対応中（商談）' && toStatus === '4. 引渡完了');
+      }
+      return false;
+    }
+
+    function isActionRequiredForRole(t) {
+      const role = getCurrentRole();
+      if (role === 'referrer') return t.status !== '6. 完了（請求済）';
+      if (role === 'corp_sales') return t.status === '1. 新規紹介' || t.status === '4. 引渡完了' || t.status === '5. 請求依頼中';
+      if (role === 'sales_window') return t.status === '2. カルテ割当済' && !t.cf13;
+      if (role === 'sales_manager') return t.status === '2. カルテ割当済' && !t.cf14;
+      if (role === 'sales_rep') return t.status === '2. カルテ割当済' || t.status === '3. 対応中（商談）';
+      return false;
+    }
+
+    // =========================================================================
+    // 5. UI BADGES & TOAST
+    // =========================================================================
+    function getStatusBadgeHtml(status) {
+      const styles = {
+        '1. 新規紹介': 'bg-rose-50 text-rose-800 border-rose-200',
+        '2. カルテ割当済': 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        '3. 対応中（商談）': 'bg-amber-50 text-amber-800 border-amber-200',
+        '4. 引渡完了': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        '5. 請求依頼中': 'bg-purple-50 text-purple-800 border-purple-200',
+        '6. 完了（請求済）': 'bg-slate-100 text-slate-700 border-slate-300'
+      };
+      const cls = styles[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+    function getRankBadgeHtml(rank) {
+      const styles = {
+        'プラチナ': 'bg-slate-900 text-white',
+        'VIP': 'bg-amber-100 text-amber-900 border border-amber-300',
+        'ゴールド': 'bg-yellow-50 text-yellow-800 border border-yellow-300',
+        '一般': 'bg-slate-100 text-slate-600'
+      };
+      return `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${styles[rank] || styles['一般']}">${escapeHtml(rank)}</span>`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-900 text-white border-rose-700'
+               : type === 'warning' ? 'bg-amber-900 text-white border-amber-700'
+               : 'bg-slate-900 text-white border-slate-700';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-medium shadow-lg transition-opacity ${bg}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 6. ROUTER & HEADER SYNC
+    // =========================================================================
+    function switchPattern(patternNum) {
+      currentPattern = patternNum;
+      renderCurrentPattern();
+    }
+
+    function onRoleChange() {
+      p2FilterMode = 'ALL';
+      const visible = getVisibleTickets();
+      if (!visible.find(t => t.id === selectedTicketId)) {
+        selectedTicketId = visible[0]?.id || null;
+      }
+      renderCurrentPattern();
+      const roleObj = ROLES[getCurrentRole()];
+      showToast(`ロールを「${roleObj.name}（${roleObj.label}）」に切り替えました`);
+    }
+
+    function resetAllDemoData() {
+      tickets = createInitialTickets();
+      p2FilterMode = 'ALL';
+      kanbanSearch = '';
+      kanbanTagFilter = 'ALL';
+      const visible = getVisibleTickets();
+      selectedTicketId = visible[0]?.id || null;
+      closeKanbanDrawer();
+      renderCurrentPattern();
+      showToast('サンプルデータを初期状態にリセットしました');
+    }
+
+    function updateHeaderUI() {
+      const role = ROLES[getCurrentRole()];
+      document.getElementById('roleAccentDot').style.backgroundColor = role.accent;
+      document.getElementById('roleBannerText').innerHTML = `
+        <span class="px-2 py-0.5 rounded text-[10px] font-bold text-white" style="background-color:${role.accent}">${escapeHtml(role.label)}</span>
+        <span class="font-semibold">${escapeHtml(role.name)}</span>
+        <span class="text-slate-300 hidden md:inline">｜ ${escapeHtml(role.summary)}</span>
+      `;
+
+      const btnP2 = document.getElementById('btnPattern2');
+      const btnP1 = document.getElementById('btnPattern1');
+      if (currentPattern === 2) {
+        btnP2.className = 'px-3 py-1.5 rounded-md font-semibold bg-white text-slate-900 shadow-xs transition-all';
+        btnP1.className = 'px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition-all';
+      } else {
+        btnP1.className = 'px-3 py-1.5 rounded-md font-semibold bg-white text-slate-900 shadow-xs transition-all';
+        btnP2.className = 'px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition-all';
+      }
+
+      const btnNew = document.getElementById('btnNewTicket');
+      if (canCreateTicket()) {
+        btnNew.disabled = false;
+        btnNew.className = 'px-3.5 py-2 rounded-lg text-white text-xs sm:text-sm font-semibold transition-opacity hover:opacity-90 flex items-center gap-1.5 shadow-xs';
+        btnNew.style.backgroundColor = role.accent;
+      } else {
+        btnNew.disabled = true;
+        btnNew.className = 'px-3.5 py-2 rounded-lg bg-slate-200 text-slate-400 text-xs sm:text-sm font-semibold cursor-not-allowed flex items-center gap-1.5';
+        btnNew.style.backgroundColor = '';
+      }
+    }
+
+    function renderCurrentPattern() {
+      updateHeaderUI();
+      const visible = getVisibleTickets();
+      if (!selectedTicketId || !visible.find(t => t.id === selectedTicketId)) {
+        selectedTicketId = visible[0]?.id || null;
+      }
+      if (currentPattern === 2) {
+        renderPattern2TableSplit();
+      } else {
+        renderPattern1Kanban();
+      }
+    }
+
+    // =========================================================================
+    // 7. PATTERN 2: HIGH-DENSITY TABLE & 2-PANE (3 BEGINNER APP PLANS)
+    // =========================================================================
+    function switchP2DesignPlan(planNum) {
+      p2DesignPlan = planNum;
+      p2FilterMode = 'ALL';
+      renderPattern2TableSplit();
+    }
+
+    function setP2Filter(mode) {
+      p2FilterMode = mode;
+      renderPattern2TableSplit();
+    }
+
+    function selectP2Row(id) {
+      selectedTicketId = id;
+      renderPattern2TableSplit();
+    }
+
+    function advanceTicketOneStepApp(id) {
+      // ワンタップ即時進行は禁止：必ず詳細・編集ポップアップ（#kanbanDrawerOverlay）を開く
+      openKanbanDrawer(id);
+    }
+
+    function closeStepEditModal() {
+      const el = document.getElementById('stepEditModal');
+      if (el) el.classList.add('hidden');
+    }
+
+    function submitStepEditModal(e, id) {
+      e.preventDefault();
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const nextStatus = getNextAllowedStatus(t.status);
+      if (!nextStatus) {
+        showToast('現在のロール権限ではこの案件を進行できません', 'warning');
+        closeStepEditModal();
+        return;
+      }
+      const role = ROLES[getCurrentRole()];
+
+      const elCf10 = document.getElementById('seCf10');
+      if (elCf10) t.cf10 = elCf10.value.trim();
+
+      const elCf11 = document.getElementById('seCf11');
+      if (elCf11) t.cf11 = elCf11.value.trim();
+
+      const elCf12 = document.getElementById('seCf12');
+      if (elCf12) t.cf12 = elCf12.value;
+
+      const elCf13 = document.getElementById('seCf13');
+      if (elCf13) t.cf13 = elCf13.value;
+
+      const elCf9 = document.getElementById('seCf9');
+      if (elCf9) t.cf9 = elCf9.value.trim();
+
+      const elCf14 = document.getElementById('seCf14');
+      if (elCf14) {
+        if (!elCf14.value) {
+          showToast('現場営業担当者を選択してください', 'warning');
+          return;
+        }
+        t.cf14 = elCf14.value;
+      }
+
+      const elCf15 = document.getElementById('seCf15');
+      if (elCf15) t.cf15 = elCf15.value;
+
+      const elCf16 = document.getElementById('seCf16');
+      if (elCf16) t.cf16 = elCf16.value.trim();
+
+      const elCf17 = document.getElementById('seCf17');
+      if (elCf17) t.cf17 = elCf17.value.trim();
+
+      const elCf18 = document.getElementById('seCf18');
+      if (elCf18) t.cf18 = elCf18.value.trim();
+
+      const comment = document.getElementById('seComment')?.value.trim() || `ステータスを「${nextStatus}」へ更新しました。`;
+
+      t.status = nextStatus;
+      t.updated = todayDate();
+      t.journals.push({
+        date: todayDate(),
+        user: role.name,
+        text: comment
+      });
+
+      closeStepEditModal();
+      showToast(`#${t.id} を編集し「${nextStatus}」へ進めました`);
+      renderCurrentPattern();
+    }
+
+    function updateTicketStatusP2(id, newStatus) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      if (!canTransitionStatus(t.status, newStatus)) {
+        showToast('現在のロールではそのステータス変更は許可されていません', 'warning');
+        renderPattern2TableSplit();
+        return;
+      }
+      const role = ROLES[getCurrentRole()];
+      if (role.id === 'corp_sales' && newStatus === '2. カルテ割当済' && !t.cf10) {
+        t.cf10 = `KNT-2026-0${t.id}`;
+      }
+      t.status = newStatus;
+      t.updated = todayDate();
+      t.journals.push({
+        date: todayDate(),
+        user: role.name,
+        text: `ステータスを「${newStatus}」へ変更しました。`
+      });
+      showToast(`#${t.id} のステータスを更新しました`);
+      renderCurrentPattern();
+    }
+
+    function updateTicketRepP2(id, newRep) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      if (!canAssignFieldRep()) {
+        showToast('現場担当者の指名は営業管理者（所長）のみ可能です', 'warning');
+        return;
+      }
+      t.cf14 = newRep;
+      if (t.status === '2. カルテ割当済' && newRep) {
+        t.status = '3. 対応中（商談）';
+      }
+      t.updated = todayDate();
+      t.journals.push({
+        date: todayDate(),
+        user: ROLES[getCurrentRole()].name,
+        text: `現場営業担当者に「${newRep || '未アサイン'}」を設定しました。`
+      });
+      showToast(`#${t.id} の担当営業を「${newRep}」に更新しました`);
+      renderCurrentPattern();
+    }
+
+    function addQuickMemoP2(id) {
+      const input = document.getElementById('p2MemoInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) {
+        showToast('メモ・メッセージを入力してください', 'warning');
+        return;
+      }
+      if (!canPostComment()) {
+        showToast('紹介者ロールはコメント投稿がロックされています', 'warning');
+        return;
+      }
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      t.journals.push({
+        date: todayDate(),
+        user: ROLES[getCurrentRole()].name,
+        text
+      });
+      t.updated = todayDate();
+      input.value = '';
+      showToast('メモ・コメントを保存しました');
+      renderCurrentPattern();
+    }
+
+    function getP2FilteredTickets(visible) {
+      if (p2FilterMode === 'ACTION') return visible.filter(isActionRequiredForRole);
+      if (p2FilterMode === 'STAGNANT') return visible.filter(isStagnant);
+      if (p2FilterMode === 'NEW_ASSIGN') return visible.filter(t => t.status === '1. 新規紹介' || t.status === '2. カルテ割当済');
+      if (p2FilterMode === 'IN_PROGRESS') return visible.filter(t => t.status === '3. 対応中（商談）');
+      if (p2FilterMode === 'BILLING') return visible.filter(t => t.status === '4. 引渡完了' || t.status === '5. 請求依頼中');
+      if (p2FilterMode === 'DONE') return visible.filter(t => t.status === '6. 完了（請求済）');
+      return visible;
+    }
+
+    function renderPattern2TableSplit() {
+      const container = document.getElementById('appContainer');
+      const visible = getVisibleTickets();
+      const filtered = getP2FilteredTickets(visible);
+      if (filtered.length > 0 && !filtered.find(t => t.id === selectedTicketId)) {
+        selectedTicketId = filtered[0].id;
+      }
+      const selected = tickets.find(t => t.id === selectedTicketId) || filtered[0] || null;
+      const role = ROLES[getCurrentRole()];
+
+      const planTabs = [
+        { id: 1, title: '案① アプリタイル＆編集ポップアップ型', sub: '大きな3色タイル＋編集画面から次工程へ' },
+        { id: 2, title: '案② LINEトーク＆追跡ライン型', sub: 'アバター会話＋4ステップ進捗バー' },
+        { id: 3, title: '案③ 銀行アプリ風スッキリ整理型', sub: 'ピル絞り込み＋残高風カード' }
+      ];
+
+      const tabsHtml = `
+        <div class="bg-white rounded-xl border border-slate-200 p-2 mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            ${planTabs.map(p => `
+              <button onclick="switchP2DesignPlan(${p.id})" class="px-3.5 py-2 rounded-lg text-left transition-all border ${p2DesignPlan === p.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+                <div class="text-xs font-bold">${p.title}</div>
+                <div class="text-[10px] ${p2DesignPlan === p.id ? 'text-slate-300' : 'text-slate-500'}">${p.sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="text-xs text-slate-500 px-2">表示中: <strong class="text-slate-800">${filtered.length}件</strong> / 全${visible.length}件</div>
+        </div>
+      `;
+
+      let topFilterHtml = '';
+      let leftPaneHtml = '';
+      let rightPaneHtml = '';
+
+      if (p2DesignPlan === 1) {
+        // 案① アプリタイル＆ワンタップ型
+        const actionCnt = visible.filter(isActionRequiredForRole).length;
+        const stagnantCnt = visible.filter(isStagnant).length;
+
+        topFilterHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <button onclick="setP2Filter('ACTION')" class="p-4 rounded-xl border text-left transition-all flex items-center justify-between ${p2FilterMode === 'ACTION' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-white hover:bg-amber-50 border-slate-200 text-slate-900'}">
+              <div>
+                <div class="text-xs font-semibold ${p2FilterMode === 'ACTION' ? 'text-amber-100' : 'text-amber-700'}">⚡ 今すぐ対応する</div>
+                <div class="text-2xl font-bold mt-1">${actionCnt}件</div>
+              </div>
+              <span class="text-2xl">⚡</span>
+            </button>
+            <button onclick="setP2Filter('STAGNANT')" class="p-4 rounded-xl border text-left transition-all flex items-center justify-between ${p2FilterMode === 'STAGNANT' ? 'bg-rose-600 text-white border-rose-700 shadow-sm' : 'bg-white hover:bg-rose-50 border-slate-200 text-slate-900'}">
+              <div>
+                <div class="text-xs font-semibold ${p2FilterMode === 'STAGNANT' ? 'text-rose-100' : 'text-rose-700'}">🔔 急ぎ・期限超過（7日〜）</div>
+                <div class="text-2xl font-bold mt-1">${stagnantCnt}件</div>
+              </div>
+              <span class="text-2xl">🔔</span>
+            </button>
+            <button onclick="setP2Filter('ALL')" class="p-4 rounded-xl border text-left transition-all flex items-center justify-between ${p2FilterMode === 'ALL' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-900'}">
+              <div>
+                <div class="text-xs font-semibold ${p2FilterMode === 'ALL' ? 'text-slate-300' : 'text-slate-500'}">📋 すべての案件</div>
+                <div class="text-2xl font-bold mt-1">${visible.length}件</div>
+              </div>
+              <span class="text-2xl">📋</span>
+            </button>
+          </div>
+        `;
+
+        leftPaneHtml = renderP2HighDensityTable(filtered, selected?.id);
+        rightPaneHtml = renderP2Plan1Detail(selected);
+
+      } else if (p2DesignPlan === 2) {
+        // 案② LINEトーク＆追跡ライン型
+        leftPaneHtml = `
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700">トーク一覧風カルテ (${filtered.length}件)</div>
+            <div class="divide-y divide-slate-100 max-h-[620px] overflow-y-auto">
+              ${filtered.length === 0 ? '<div class="p-6 text-center text-xs text-slate-500">該当案件がありません</div>' : filtered.map(t => {
+                const lastJ = t.journals[t.journals.length - 1];
+                const isSel = selected && selected.id === t.id;
+                const initials = t.cf2.slice(0, 1);
+                return `
+                  <div onclick="selectP2Row(${t.id})" class="p-3.5 cursor-pointer flex items-start gap-3 transition-colors ${isSel ? 'bg-emerald-50/70' : 'hover:bg-slate-50'}">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style="background-color:${isStagnant(t) ? '#e11d48' : role.accent}">
+                      ${escapeHtml(initials)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(t.cf2)}</span>
+                        <span class="text-[10px] text-slate-400 shrink-0">${t.updated}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(lastJ ? lastJ.text : t.cf7)}</div>
+                      <div class="mt-1 flex items-center gap-1.5">
+                        ${getStatusBadgeHtml(t.status)}
+                        ${isStagnant(t) ? '<span class="text-[10px] font-bold text-rose-600">⚠滞留</span>' : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        rightPaneHtml = renderP2Plan2Detail(selected);
+
+      } else {
+        // 案③ 銀行アプリ風スッキリ整理型
+        const pills = [
+          { key: 'ALL', label: 'すべて' },
+          { key: 'NEW_ASSIGN', label: '新規・割当' },
+          { key: 'IN_PROGRESS', label: '商談中' },
+          { key: 'BILLING', label: '引渡・請求' },
+          { key: 'DONE', label: '完了' }
+        ];
+        topFilterHtml = `
+          <div class="mb-4 flex flex-wrap gap-1.5 bg-slate-200/70 p-1 rounded-full w-fit">
+            ${pills.map(p => `
+              <button onclick="setP2Filter('${p.key}')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${p2FilterMode === p.key ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                ${p.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        leftPaneHtml = renderP2HighDensityTable(filtered, selected?.id);
+        rightPaneHtml = renderP2Plan3Detail(selected);
+      }
+
+      container.innerHTML = `
+        ${tabsHtml}
+        ${topFilterHtml}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7">${leftPaneHtml}</div>
+          <div class="lg:col-span-5">${rightPaneHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderP2HighDensityTable(list, selectedId) {
+      if (list.length === 0) {
+        return `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">表示できる案件がありません。</div>`;
+      }
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+                  <th class="px-3 py-2.5">#</th>
+                  <th class="px-3 py-2.5">紹介者</th>
+                  <th class="px-3 py-2.5">担当部門</th>
+                  <th class="px-3 py-2.5">顧客コード</th>
+                  <th class="px-3 py-2.5">顧客氏名</th>
+                  <th class="px-3 py-2.5">営業窓口</th>
+                  <th class="px-3 py-2.5">営業管理者</th>
+                  <th class="px-3 py-2.5">営業担当者</th>
+                  <th class="px-3 py-2.5">ステイタス</th>
+                  <th class="px-3 py-2.5">アラート</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${list.map(t => {
+                  const isSel = t.id === selectedId;
+                  const stale = isStagnant(t);
+                  return `
+                    <tr onclick="selectP2Row(${t.id})" class="cursor-pointer transition-colors ${isSel ? 'bg-slate-900/5 font-medium' : 'hover:bg-slate-50'}">
+                      <td class="px-3 py-3 font-mono font-bold text-slate-700 whitespace-nowrap">#${t.id}</td>
+                      <td class="px-3 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(t.author)}</td>
+                      <td class="px-3 py-3 whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-medium text-slate-700">${escapeHtml(t.dept || '未確定')}</span>
+                      </td>
+                      <td class="px-3 py-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(t.cf10 || '未採番')}</td>
+                      <td class="px-3 py-3 whitespace-nowrap">
+                        <div class="font-bold text-slate-900">${escapeHtml(t.cf2)}</div>
+                        <div class="text-[10px] text-slate-500">${escapeHtml(t.cf6)}</div>
+                      </td>
+                      <td class="px-3 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(t.cf12 || '—')}</td>
+                      <td class="px-3 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(t.cf13 || '—')}</td>
+                      <td class="px-3 py-3 text-slate-700 whitespace-nowrap">${escapeHtml(t.cf14 || '未アサイン')}</td>
+                      <td class="px-3 py-3 whitespace-nowrap">
+                        <div class="space-y-0.5">
+                          ${getStatusBadgeHtml(t.status)}
+                          <div class="text-[10px] text-slate-500">${escapeHtml(t.cf15 || '—')}</div>
+                        </div>
+                      </td>
+                      <td class="px-3 py-3 whitespace-nowrap">
+                        ${stale
+                          ? `<span class="inline-flex items-center px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">⚠ ${calcDiffDays(t.updated)}日滞留</span>`
+                          : `<span class="text-slate-400">${t.updated}</span>`
+                        }
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderP2Plan1Detail(t) {
+      if (!t) return `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">左の一覧から案件を選択してください。</div>`;
+      const nextStatus = getNextAllowedStatus(t.status);
+      const role = ROLES[getCurrentRole()];
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-slate-500">#${t.id}</span>
+                ${getRankBadgeHtml(t.cf6)}
+                ${getStatusBadgeHtml(t.status)}
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 mt-1">${escapeHtml(t.cf2)}</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(t.cf3)}</p>
+            </div>
+            <a href="tel:${escapeHtml(t.cf4)}" class="px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1 shrink-0">
+              <span>📞 電話する</span>
+            </a>
+          </div>
+
+          <!-- F-04 外商連絡ルール -->
+          <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+            <strong>【外商連絡ルール（F-04）】</strong> 初回お客様ご連絡後は、担当外商係員（${escapeHtml(t.cf1)} / TEL: <span class="font-mono font-semibold">${escapeHtml(t.cf1Phone || '080-9988-7766')}</span>）へ必ずお電話にてご一報ください。
+          </div>
+
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+            <div><span class="text-slate-400">紹介者 (CF01):</span> <strong class="text-slate-800">${escapeHtml(t.cf1)}</strong></div>
+            <div><span class="text-slate-400">顧客コード (CF10):</span> <span class="font-mono text-slate-800">${escapeHtml(t.cf10 || '未発番')}</span></div>
+            <div><span class="text-slate-400">体制 (CF11/12/13):</span> <span class="text-slate-800">${escapeHtml(t.cf11 || '未設定')} / ${escapeHtml(t.cf12 || '未設定')} / ${escapeHtml(t.cf13 || '未設定')}</span></div>
+            <div><span class="text-slate-400">現場担当 (CF14):</span> <strong class="text-slate-800">${escapeHtml(t.cf14 || '未アサイン')}</strong></div>
+            <div><span class="text-slate-400">法人営業備考 (CF09):</span> <span class="text-slate-700">${escapeHtml(t.cf9 || '—')}</span></div>
+            <div><span class="text-slate-400">相談内容 (CF07):</span> <span class="text-slate-700">${escapeHtml(t.cf7)}</span></div>
+            ${t.cf17 ? `<div><span class="text-slate-400">引渡証憑 (CF17):</span> <span class="text-emerald-700 font-medium">📎 ${escapeHtml(t.cf17)}</span></div>` : ''}
+            ${t.cf18 ? `<div><span class="text-slate-400">請求依頼書 (CF18):</span> <span class="text-indigo-700 font-medium">📎 ${escapeHtml(t.cf18)}</span></div>` : ''}
+          </div>
+
+          <button onclick="openKanbanDrawer(${t.id})" class="w-full btn-touch px-4 py-3 rounded-xl text-white text-sm font-bold shadow-xs transition-opacity hover:opacity-90 flex items-center justify-center gap-2" style="background-color:${role.accent}">
+            <span>📝 詳細・編集ポップアップを開く</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderP2Plan2Detail(t) {
+      if (!t) return `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">左のトークから案件を選択してください。</div>`;
+      const stepIdx = t.status === '1. 新規紹介' ? 0
+                    : t.status === '2. カルテ割当済' ? 1
+                    : t.status === '3. 対応中（商談）' ? 2 : 3;
+      const steps = ['📩紹介受付', '👤担当決定', '🤝面談・商談', '🎉引渡・完了'];
+      const allowComment = canPostComment();
+
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-200 bg-slate-50">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="text-xs font-mono text-slate-500">#${t.id}</span>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(t.cf2)}</h3>
+              </div>
+              ${getStatusBadgeHtml(t.status)}
+            </div>
+            <!-- 4-Step Delivery Tracker Bar -->
+            <div class="grid grid-cols-4 gap-1 text-center">
+              ${steps.map((s, idx) => `
+                <div class="space-y-1">
+                  <div class="h-1.5 rounded-full ${idx <= stepIdx ? 'bg-emerald-600' : 'bg-slate-200'}"></div>
+                  <div class="text-[10px] font-semibold ${idx <= stepIdx ? 'text-emerald-800' : 'text-slate-400'}">${s}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Chat Bubble History -->
+          <div class="p-4 space-y-3 bg-slate-100/70 max-h-[360px] overflow-y-auto">
+            ${t.journals.map(j => `
+              <div class="flex flex-col items-start">
+                <div class="text-[10px] text-slate-500 mb-0.5">${escapeHtml(j.user)} ・ ${escapeHtml(j.date)}</div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs px-3.5 py-2 text-xs text-slate-800 shadow-2xs max-w-[90%]">
+                  ${escapeHtml(j.text)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Bottom Input Bar -->
+          <div class="p-3 bg-white border-t border-slate-200 flex gap-2">
+            <input id="p2MemoInput" type="text" ${allowComment ? '' : 'disabled'} placeholder="${allowComment ? '連絡メモ・進捗コメントを入力...' : '紹介者ロールは投稿ロック中'}" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs disabled:bg-slate-100" />
+            <button onclick="addQuickMemoP2(${t.id})" ${allowComment ? '' : 'disabled'} class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-300 text-white text-xs font-semibold">
+              送信
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderP2Plan3Detail(t) {
+      if (!t) return `<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">左の一覧から案件を選択してください。</div>`;
+      const allowAssign = canAssignFieldRep();
+      const allowComment = canPostComment();
+
+      return `
+        <div class="space-y-3">
+          <!-- Gradient Summary Card -->
+          <div class="rounded-2xl p-5 text-white bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 shadow-sm space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span class="font-mono">#${t.id} ｜ ${escapeHtml(t.cf10 || '顧客CD未発番')}</span>
+              <span class="px-2 py-0.5 rounded bg-white/15 font-bold">${escapeHtml(t.cf6)}</span>
+            </div>
+            <div>
+              <div class="text-xl font-bold">${escapeHtml(t.cf2)}</div>
+              <div class="text-xs text-slate-300 mt-0.5">想定取引規模: <strong class="text-white text-sm">${formatYen(t.estimatedAmount)}</strong></div>
+            </div>
+            <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+              <span>${escapeHtml(t.status)}</span>
+              <span>担当: ${escapeHtml(t.cf14 || '未アサイン')}</span>
+            </div>
+          </div>
+
+          <!-- Rounded Input Card (誤操作防止のためポップアップ経由で編集) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div><span class="text-slate-400">窓口 (CF12):</span> <strong class="text-slate-800">${escapeHtml(t.cf12 || '未設定')}</strong></div>
+              <div><span class="text-slate-400">管理者 (CF13):</span> <strong class="text-slate-800">${escapeHtml(t.cf13 || '未設定')}</strong></div>
+              <div><span class="text-slate-400">担当部:</span> <strong class="text-slate-800">${escapeHtml(t.dept || '未確定')}</strong></div>
+              <div><span class="text-slate-400">状況 (CF15):</span> <strong class="text-slate-800">${escapeHtml(t.cf15 || '—')}</strong></div>
+            </div>
+            <button onclick="openKanbanDrawer(${t.id})" class="w-full btn-touch px-4 py-2.5 rounded-xl text-white text-xs font-bold transition-opacity hover:opacity-90" style="background-color:${ROLES[getCurrentRole()].accent}">
+              📝 詳細・編集ポップアップを開いて進行・アサインする
+            </button>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">対応メモ保存</label>
+              <div class="flex gap-2">
+                <input id="p2MemoInput" type="text" ${allowComment ? '' : 'disabled'} placeholder="${allowComment ? 'メモを入力...' : '投稿ロック中'}" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+                <button onclick="addQuickMemoP2(${t.id})" ${allowComment ? '' : 'disabled'} class="px-4 py-2 rounded-xl bg-slate-900 text-white disabled:bg-slate-300 text-xs font-semibold">保存</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. PATTERN 1: KANBAN & CARD-DRIVEN + RIGHT SLIDE-OVER DRAWER
+    // =========================================================================
+    function renderPattern1Kanban() {
+      const container = document.getElementById('appContainer');
+      const visible = getVisibleTickets();
+      const q = kanbanSearch.trim().toLowerCase();
+      const filtered = visible.filter(t => {
+        const matchSearch = !q || t.cf2.toLowerCase().includes(q) || (t.cf10 || '').toLowerCase().includes(q) || String(t.id).includes(q);
+        const matchTag = kanbanTagFilter === 'ALL' || t.cf8.includes(kanbanTagFilter);
+        return matchSearch && matchTag;
+      });
+
+      const filterBar = `
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input type="text" value="${escapeHtml(kanbanSearch)}" oninput="kanbanSearch=this.value; renderPattern1Kanban();" placeholder="顧客名・顧客コード・#ID で検索..." class="px-3 py-2 rounded-lg border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              ${['ALL', '仲介', 'リフォーム', '戸建て/マンション'].map(tag => `
+                <button onclick="kanbanTagFilter='${tag}'; renderPattern1Kanban();" class="px-3 py-1.5 rounded-lg border font-medium transition-colors ${kanbanTagFilter === tag ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'}">
+                  ${tag === 'ALL' ? 'すべて' : tag}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="text-xs text-slate-500">表示中: <strong>${filtered.length}</strong>件</div>
+        </div>
+      `;
+
+      const columnsHtml = KANBAN_STATUSES.map(status => {
+        const colTickets = filtered.filter(t => t.status === status);
+        return `
+          <div class="w-[85vw] sm:w-72 lg:w-[235px] shrink-0 snap-start bg-slate-100/80 rounded-xl border border-slate-200 flex flex-col max-h-[75vh]">
+            <div class="px-3.5 py-2.5 border-b border-slate-200 bg-white/80 rounded-t-xl flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(status)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold">${colTickets.length}</span>
+            </div>
+            <div class="p-2.5 space-y-2.5 overflow-y-auto flex-1">
+              ${colTickets.length === 0
+                ? `<div class="py-6 text-center text-[11px] text-slate-400">案件なし</div>`
+                : colTickets.map(t => {
+                    const stale = isStagnant(t);
+                    const days = calcDiffDays(t.updated);
+                    return `
+                      <div onclick="openKanbanDrawer(${t.id})" class="bg-white rounded-lg p-3 cursor-pointer transition-all hover:shadow-md ${stale ? 'border-2 border-rose-500' : 'border border-slate-200 hover:border-slate-300'} space-y-2">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-[11px] font-mono font-bold text-slate-500">#${t.id}</span>
+                          ${getRankBadgeHtml(t.cf6)}
+                        </div>
+                        <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(t.cf2)}</div>
+                        <div class="flex flex-wrap gap-1">
+                          ${t.cf8.map(tag => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">${escapeHtml(tag)}</span>`).join('')}
+                        </div>
+                        <div class="text-[11px] text-slate-600">
+                          ステイタス: <span class="font-semibold text-slate-800">${escapeHtml(t.cf15 || '未着手')}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100">
+                          <span class="${stale ? 'text-rose-600 font-bold' : 'text-slate-400'}">
+                            ${stale ? `⚠ ${days}日滞留` : t.updated}
+                          </span>
+                        </div>
+                        <div class="flex flex-wrap gap-1 pt-0.5">
+                          <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-[10px] font-medium">紹介: ${escapeHtml(t.author)}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-medium">現場: ${escapeHtml(t.cf14 || '未定')}</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        ${filterBar}
+        <div class="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory">
+          ${columnsHtml}
+        </div>
+      `;
+    }
+
+    function openQuickStepDrawer(id) {
+      openKanbanDrawer(id);
+    }
+
+    function openKanbanDrawer(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      drawerTicketId = id;
+      const role = ROLES[getCurrentRole()];
+      const allowCorp = canEditCorpFields();
+      const allowWindow = canAssignWindow();
+      const allowManager = canAssignManager();
+      const allowFieldRep = canAssignFieldRep();
+      const allowProgress = canEditSalesProgress();
+      const allowHandover = canSubmitHandover();
+      const allowBilling = canHandleBilling();
+      const allowEditAny = allowCorp || allowManager || allowFieldRep || allowProgress;
+      const allowComment = canPostComment();
+
+      const panel = document.getElementById('kanbanDrawerPanel');
+      panel.innerHTML = `
+        <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-slate-500">#${t.id}</span>
+              ${getStatusBadgeHtml(t.status)}
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5">${escapeHtml(t.cf2)}</h3>
+          </div>
+          <button onclick="closeKanbanDrawer()" class="p-2 rounded-lg hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs sm:text-sm">
+          <!-- F-04 外商連絡要綱バナー -->
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+            <strong>【外商連絡要綱（F-04）】</strong> 顧客への初回連絡後、外商担当者（${escapeHtml(t.cf1)} / TEL: <span class="font-mono font-semibold">${escapeHtml(t.cf1Phone || '080-9988-7766')}</span>）へ連絡要。
+          </div>
+
+          <!-- Customer Info -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+            <div><span class="text-slate-400">住所 (CF03):</span> ${escapeHtml(t.cf3)}</div>
+            <div><span class="text-slate-400">電話 (CF04):</span> ${escapeHtml(t.cf4)} ｜ <span class="text-slate-400">ランク (CF06):</span> ${escapeHtml(t.cf6)}</div>
+            <div><span class="text-slate-400">紹介者 (CF01):</span> ${escapeHtml(t.cf1)}</div>
+            <div><span class="text-slate-400">相談内容 (CF07):</span> ${escapeHtml(t.cf7)}</div>
+          </div>
+
+          <!-- Role-Controlled Edit Form (B案リレー方式) -->
+          <div class="space-y-3 border border-slate-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-slate-900">工程・リレーアサイン編集（現在ロール: ${escapeHtml(role.label)}）</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">ステータス</label>
+                <select id="drStatus" ${(allowCorp || allowFieldRep || allowProgress) ? '' : 'disabled'} class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100">
+                  ${KANBAN_STATUSES.map(st => {
+                    const ok = st === t.status || canTransitionStatus(t.status, st);
+                    return `<option value="${st}" ${t.status === st ? 'selected' : ''} ${ok ? '' : 'disabled'}>${st}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">担当部（F-02 法人営業が確定）</label>
+                <select id="drDept" ${allowCorp ? '' : 'disabled'} class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100">
+                  <option value="">-- 未確定 --</option>
+                  ${DEPT_OPTIONS.map(d => `<option value="${d}" ${t.dept === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF10: 顧客コード</label>
+                <input id="drCf10" type="text" ${allowCorp ? '' : 'disabled'} value="${escapeHtml(t.cf10)}" placeholder="KNT-2026-..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono disabled:bg-slate-100" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF11: 法人営業担当者</label>
+                <input id="drCf11" type="text" ${allowCorp ? '' : 'disabled'} value="${escapeHtml(t.cf11 || '')}" placeholder="法人営業 太郎" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs disabled:bg-slate-100" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF12: 営業窓口（法人営業のみ）</label>
+                <select id="drCf12" ${allowWindow ? '' : 'disabled'} class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100">
+                  <option value="">-- 未設定 --</option>
+                  ${WINDOW_REPS.map(w => `<option value="${w}" ${t.cf12 === w ? 'selected' : ''}>${w}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF13: 営業管理者（営業窓口のみ）</label>
+                <select id="drCf13" ${allowManager ? '' : 'disabled'} class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100">
+                  <option value="">-- 未設定 --</option>
+                  ${MANAGER_REPS.map(m => `<option value="${m}" ${t.cf13 === m ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF09: 備考（法人営業共有事項）</label>
+              <textarea id="drCf9" rows="2" ${allowCorp ? '' : 'disabled'} class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs disabled:bg-slate-100">${escapeHtml(t.cf9 || '')}</textarea>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF14: 営業担当者（営業管理者のみ）</label>
+              <select id="drCf14" ${allowFieldRep ? '' : 'disabled'} class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100">
+                <option value="">-- 未アサイン --</option>
+                ${FIELD_REPS.map(r => `<option value="${r}" ${t.cf14 === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF15: 最新ステイタス</label>
+                <select id="drCf15" ${allowProgress ? '' : 'disabled'} class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100">
+                  ${CF15_OPTIONS.map(o => `<option value="${o}" ${t.cf15 === o ? 'selected' : ''}>${o}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">CF16: 次回予定・メモ</label>
+                <input id="drCf16" type="text" ${allowProgress ? '' : 'disabled'} value="${escapeHtml(t.cf16)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs disabled:bg-slate-100" />
+              </div>
+            </div>
+
+            ${allowEditAny ? `
+              <button onclick="saveKanbanDrawerEdit(${t.id})" class="w-full btn-touch px-4 py-2.5 rounded-lg text-white text-xs font-bold" style="background-color:${role.accent}">
+                変更内容を保存する
+              </button>
+            ` : `
+              <div class="text-[11px] text-slate-500 bg-slate-100 p-2 rounded text-center">※ このロールでは項目編集がロックされています（閲覧専用）</div>
+            `}
+          </div>
+
+          <!-- F-08 引渡報告＆エビデンス添付 専用UI（営業担当者のみ） -->
+          <div class="space-y-2.5 border ${allowHandover ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60'} rounded-xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">F-08: 引渡報告＆エビデンス添付（営業担当者専用）</span>
+              ${t.cf17 ? `<span class="text-[11px] font-semibold text-emerald-700">📎 添付済</span>` : ''}
+            </div>
+            <input id="drCf17" type="text" ${allowHandover ? '' : 'disabled'} value="${escapeHtml(t.cf17 || (allowHandover ? `引渡完了確認書_${t.cf2.replace(/\s+/g, '')}.pdf` : ''))}" placeholder="引渡エビデンス資料（PDF等）" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100" />
+            ${allowHandover ? `
+              <button type="button" onclick="submitHandoverFromDrawer(${t.id})" class="w-full btn-touch px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
+                📦 引渡報告する（4. 引渡完了へ）
+              </button>
+            ` : `<div class="text-[11px] text-slate-500">※ 引渡報告は「営業担当者（現場）」のみ実行できます</div>`}
+          </div>
+
+          <!-- F-09 請求書依頼書作成・送付 専用UI（法人営業のみ） -->
+          <div class="space-y-2.5 border ${allowBilling ? 'border-indigo-300 bg-indigo-50/40' : 'border-slate-200 bg-slate-50/60'} rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900">F-09: 請求書依頼書作成・送付（法人営業専用）</span>
+              ${allowBilling ? `
+                <button type="button" onclick="showToast('請求書依頼書フォーマット（PDF）を生成しました')" class="px-2.5 py-1 rounded bg-indigo-900 hover:bg-indigo-800 text-white text-[11px] font-semibold">
+                  📄 請求書依頼書を作成する
+                </button>
+              ` : ''}
+            </div>
+            <input id="drCf18" type="text" ${allowBilling ? '' : 'disabled'} value="${escapeHtml(t.cf18 || (allowBilling ? `請求書依頼書_押印済_${t.cf2.replace(/\s+/g, '')}.pdf` : ''))}" placeholder="押印済 請求書依頼書PDF" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs disabled:bg-slate-100" />
+            ${allowBilling ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="submitBillingFromDrawer(${t.id}, '5. 請求依頼中')" class="btn-touch px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold">
+                  📨 請求書依頼書を送付する
+                </button>
+                <button type="button" onclick="submitBillingFromDrawer(${t.id}, '6. 完了（請求済）')" class="btn-touch px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                  ✅ 請求完了クローズ
+                </button>
+              </div>
+            ` : `<div class="text-[11px] text-slate-500">※ 請求書依頼書の作成・送付は「法人営業担当者」のみ実行できます</div>`}
+          </div>
+
+          <!-- Comment Form / F-10 タイムライン追記ログ -->
+          <div class="space-y-2 border border-slate-200 rounded-xl p-4">
+            <div class="text-xs font-bold text-slate-900">F-10: タイムライン追記ログ / コメント</div>
+            <div class="flex gap-2">
+              <input id="drCommentInput" type="text" ${allowComment ? '' : 'disabled'} placeholder="${allowComment ? 'コメントを入力...' : '紹介者は投稿ロック中'}" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs disabled:bg-slate-100" />
+              <button onclick="postKanbanComment(${t.id})" ${allowComment ? '' : 'disabled'} class="px-4 py-2 rounded-lg bg-slate-900 text-white disabled:bg-slate-300 text-xs font-semibold">投稿</button>
+            </div>
+            <div class="divide-y divide-slate-100 pt-2">
+              ${t.journals.slice().reverse().map(j => `
+                <div class="py-2 text-xs">
+                  <div class="flex justify-between text-[11px] text-slate-400">
+                    <span class="font-semibold text-slate-700">${escapeHtml(j.user)}</span>
+                    <span>${escapeHtml(j.date)}</span>
+                  </div>
+                  <p class="text-slate-700 mt-0.5">${escapeHtml(j.text)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('kanbanDrawerOverlay').classList.remove('hidden');
+    }
+
+    function closeKanbanDrawer() {
+      const el = document.getElementById('kanbanDrawerOverlay');
+      if (el) el.classList.add('hidden');
+      drawerTicketId = null;
+    }
+
+    function saveKanbanDrawerEdit(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const role = ROLES[getCurrentRole()];
+      const newStatus = document.getElementById('drStatus').value;
+      const newDept = document.getElementById('drDept').value;
+      const newCf9 = document.getElementById('drCf9').value.trim();
+      const newCf10 = document.getElementById('drCf10').value.trim();
+      const newCf11 = document.getElementById('drCf11').value.trim();
+      const newCf12 = document.getElementById('drCf12').value;
+      const newCf13 = document.getElementById('drCf13').value;
+      const newCf14 = document.getElementById('drCf14').value;
+      const newCf15 = document.getElementById('drCf15').value;
+      const newCf16 = document.getElementById('drCf16').value.trim();
+
+      if (newStatus !== t.status && !canTransitionStatus(t.status, newStatus)) {
+        showToast('許可されていないステータス遷移です', 'warning');
+        return;
+      }
+
+      if (canEditCorpFields()) {
+        t.dept = newDept;
+        t.cf9 = newCf9;
+        t.cf10 = newCf10;
+        t.cf11 = newCf11;
+      }
+      if (canAssignWindow()) {
+        t.cf12 = newCf12;
+      }
+      if (canAssignManager()) {
+        t.cf13 = newCf13;
+      }
+      if (canAssignFieldRep()) {
+        t.cf14 = newCf14;
+      }
+      if (canEditSalesProgress()) {
+        t.cf15 = newCf15;
+        t.cf16 = newCf16;
+      }
+
+      t.status = newStatus;
+      t.updated = todayDate();
+      t.journals.push({
+        date: todayDate(),
+        user: role.name,
+        text: `詳細ドロワーより更新しました（ステータス: ${t.status} / 担当部: ${t.dept || '未確定'} / 窓口: ${t.cf12 || '—'} / 管理者: ${t.cf13 || '—'} / 現場: ${t.cf14 || '—'}）。`
+      });
+
+      showToast(`#${t.id} を更新しました`);
+      closeKanbanDrawer();
+      renderCurrentPattern();
+    }
+
+    function submitHandoverFromDrawer(id) {
+      if (!canSubmitHandover()) {
+        showToast('引渡報告は営業担当者（現場）のみ実行できます', 'warning');
+        return;
+      }
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const fileVal = document.getElementById('drCf17')?.value.trim();
+      if (!fileVal) {
+        showToast('引渡エビデンス資料を入力してください', 'warning');
+        return;
+      }
+      t.cf17 = fileVal;
+      t.cf15 = '終了';
+      t.status = '4. 引渡完了';
+      t.updated = todayDate();
+      t.journals.push({
+        date: todayDate(),
+        user: ROLES[getCurrentRole()].name,
+        text: `【F-08 引渡報告】引渡エビデンス（${fileVal}）を添付し「4. 引渡完了」へ更新しました。`
+      });
+      showToast(`#${t.id} の引渡報告を完了しました`);
+      closeKanbanDrawer();
+      renderCurrentPattern();
+    }
+
+    function submitBillingFromDrawer(id, targetStatus) {
+      if (!canHandleBilling()) {
+        showToast('請求書依頼書の送付は法人営業担当者のみ実行できます', 'warning');
+        return;
+      }
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      const fileVal = document.getElementById('drCf18')?.value.trim();
+      if (!fileVal) {
+        showToast('押印済 請求書依頼書PDFを入力してください', 'warning');
+        return;
+      }
+      t.cf18 = fileVal;
+      t.status = targetStatus;
+      t.updated = todayDate();
+      t.journals.push({
+        date: todayDate(),
+        user: ROLES[getCurrentRole()].name,
+        text: `【F-09 請求精算】請求書依頼書（${fileVal}）を送付し「${targetStatus}」へ更新しました。`
+      });
+      showToast(`#${t.id} を「${targetStatus}」へ更新しました`);
+      closeKanbanDrawer();
+      renderCurrentPattern();
+    }
+
+    function postKanbanComment(id) {
+      if (!canPostComment()) {
+        showToast('紹介者ロールはコメント投稿がロックされています', 'warning');
+        return;
+      }
+      const input = document.getElementById('drCommentInput');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      t.journals.push({
+        date: todayDate(),
+        user: ROLES[getCurrentRole()].name,
+        text
+      });
+      t.updated = todayDate();
+      showToast('コメントを投稿しました');
+      openKanbanDrawer(id);
+      renderCurrentPattern();
+    }
+
+    // =========================================================================
+    // 9. NEW TICKET MODAL (顧客情報カード帳票)
+    // =========================================================================
+    function openNewTicketModal() {
+      if (!canCreateTicket()) {
+        showToast('現在のロールでは新規紹介起票を行えません', 'warning');
+        return;
+      }
+      document.getElementById('newTicketModal').classList.remove('hidden');
+    }
+
+    function closeNewTicketModal() {
+      document.getElementById('newTicketModal').classList.add('hidden');
+    }
+
+    function fillNewTicketSample() {
+      document.getElementById('ntCustName').value = '小林 義明';
+      document.getElementById('ntZip').value = '5430023';
+      document.getElementById('ntPref').value = '大阪府';
+      document.getElementById('ntCity').value = '大阪市天王寺区';
+      document.getElementById('ntAddr').value = '味原町12-8';
+      document.getElementById('ntCustPhone').value = '090-8877-6655';
+      document.getElementById('ntCustEmail').value = 'y.kobayashi@example.jp';
+      document.getElementById('ntRank').value = 'VIP';
+      document.getElementById('ntConsent').checked = true;
+      document.getElementById('ntNote').value = '所有されている収益物件の売却および、あべのエリアでの新築マンション購入のご相談。平日の夕方にお電話希望。';
+    }
+
+    function submitNewTicket(e) {
+      e.preventDefault();
+      const consent = document.getElementById('ntConsent').checked;
+      if (!consent) {
+        showToast('個人情報開示の同意チェックが必須です', 'error');
+        return;
+      }
+      const checkedTags = Array.from(document.querySelectorAll('input[name="ntTags"]:checked')).map(el => el.value);
+
+      const dept = document.getElementById('ntDept').value.trim();
+      const staffName = document.getElementById('ntStaffName').value.trim();
+      const custNameRaw = document.getElementById('ntCustName').value.trim();
+      const custName = custNameRaw.endsWith('様') ? custNameRaw : `${custNameRaw} 様`;
+      const zip = document.getElementById('ntZip').value.trim();
+      const pref = document.getElementById('ntPref').value.trim();
+      const city = document.getElementById('ntCity').value.trim();
+      const addr = document.getElementById('ntAddr').value.trim();
+      const firstContact = document.querySelector('input[name="ntFirstContact"]:checked')?.value || '外商係員';
+
+      const nextId = Math.max(...tickets.map(t => t.id), 1020) + 1;
+      const autoCf10 = `KNT-2026-0${nextId}`;
+      const newTicket = {
+        id: nextId,
+        status: '1. 新規紹介',
+        created: todayDate(),
+        updated: todayDate(),
+        author: staffName || ROLES[getCurrentRole()].name,
+        dept: checkedTags[0] || '',
+        cf1: `${staffName}（${dept}）`,
+        cf1Phone: document.getElementById('ntStaffPhone').value.trim(),
+        cf2: custName,
+        cf3: `〒${zip} ${pref}${city}${addr}`,
+        cf4: document.getElementById('ntCustPhone').value.trim(),
+        cf5: document.getElementById('ntCustEmail').value.trim(),
+        cf6: document.getElementById('ntRank').value,
+        cf7: document.getElementById('ntNote').value.trim(),
+        cf8: checkedTags,
+        cf9: '',
+        cf10: autoCf10,
+        cf11: '',
+        cf12: '',
+        cf13: '',
+        cf14: '',
+        cf15: '未面談',
+        cf16: `初回連絡先：${firstContact}`,
+        cf17: '',
+        cf18: '',
+        estimatedAmount: 50000000,
+        journals: [
+          {
+            date: todayDate(),
+            user: `システム / ${ROLES[getCurrentRole()].name}`,
+            text: `顧客情報カードより新規紹介（#${nextId}）を起票し、顧客コード（${autoCf10}）を自動採番しました。（初回連絡先: ${firstContact}）`
+          }
+        ]
+      };
+
+      tickets.unshift(newTicket);
+      selectedTicketId = newTicket.id;
+      document.getElementById('newTicketForm').reset();
+      document.getElementById('ntConsent').checked = false;
+      closeNewTicketModal();
+      renderCurrentPattern();
+      showToast(`新規顧客情報カード #${nextId} を起票しました`);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      renderCurrentPattern();
+    };
+  </script>
+</body>
+</html>
